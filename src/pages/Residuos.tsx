@@ -380,7 +380,7 @@ const Residuos = () => {
             </p>
           </div>
 
-          {/* Projeto-farol: Congonhas do Campo — MG.
+          {/* Projeto-farol do parceiro CSTR, em Minas Gerais (a cidade só volta quando a CSTR confirmar).
               Honesto sobre o estado: projeto EM CONSTRUÇÃO, não case operacional. */}
           <div className="mt-10 grid gap-5 rounded-lg border border-primary/20 bg-primary/5 p-6 md:grid-cols-[1fr_auto] md:items-start md:gap-8 lg:p-8">
             <div>
