@@ -30,8 +30,10 @@ import { useState, type FormEvent, type ReactNode } from "react";
 // nao volta a ser senha. A senha em si vive no gerenciador de senhas do dono.
 // (Marcado pelo Escritorio do MOU em 2026-09-01, ao instalar a porta de segredos —
 //  porteiro que acusa sempre e porteiro que alguem desliga.)
+// 2026-12-05: o dono perdeu o acesso de novo; criou a senha nova numa página que calcula o código no próprio
+// aparelho (a senha não passou por chat nem por git) e mandou só o código. A senha antiga deixa de valer.
 const HASH_SENHA =
-  "eb2ab3e2ef4132f40833e26e0bb92534e362755a1fd46241ff231e7c574b759d";  // segredo-ok
+  "73f94ed872df86ab6c9a40d017e34b466b2cec7d8ecbbacc603ec915c8099b18";  // segredo-ok
 const CHAVE_SESSAO = "sba-guia-liberado";
 
 async function sha256Hex(texto: string): Promise<string> {
