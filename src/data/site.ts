@@ -277,7 +277,7 @@ export interface SistemaCSTR {
 export const PARCEIRO_CSTR = {
   nome: "CSTR",
   nomeCompleto: "Centro Sustentável de Tratamento de Resíduos",
-  origem: "Ouro Preto — MG",
+  origem: "Sede: Ouro Preto — MG",
   site: "https://cstr.eco.br",
   chamada:
     "Para transformar o lixo em receita, a SBA trabalha com a CSTR. Ela projeta, constrói e opera usinas de tratamento de resíduos — transformando o que antes era só custo e risco ambiental em fonte de renda.",
@@ -290,7 +290,9 @@ export const PARCEIRO_CSTR = {
   // Projeto-âncora (fato divulgado pelo parceiro)
   projeto: {
     titulo: "Planta em escala industrial",
-    local: "Congonhas do Campo — MG",
+    // 05/12/2026: «Congonhas do Campo» não se confirma em fonte pública nem no site da CSTR (carta da SBA de 20/10);
+    // fica só o Estado até a CSTR confirmar a cidade da obra.
+    local: "Minas Gerais",
     status: "Em construção — inauguração prevista para 2027",
     tecnologia: "Tecnologia de explosão a vapor",
   },
