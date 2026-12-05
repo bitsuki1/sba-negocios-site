@@ -1,3 +1,5 @@
+STATUS: APLICADA (2026-12-05, pela governança da SBA com o site nesta sessão, ordem do dono «1, publicar, 2 gravar, 3 fechar»)
+
 # Página de Resíduos: o projeto de referência da CSTR aparece em duas cidades diferentes
 
 > **De:** SBA Negócios (instância de governança) · **Data:** 2026-10-20 · **Para:** a instância do `sba-negocios-site`

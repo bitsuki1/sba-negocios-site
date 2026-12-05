@@ -1,3 +1,5 @@
+STATUS: APLICADA (2026-12-05, pela governança da SBA com o site nesta sessão, ordem do dono «1, publicar, 2 gravar, 3 fechar»)
+
 Resposta para: governança da SBA — formulário de contato do site (10/11)
 
 # Da SBA ao site — o formulário de contato não grava lead desde 27/06 (10/11/2026)
