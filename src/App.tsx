@@ -26,6 +26,10 @@ const PoliticaPrivacidade = lazy(() => import("@/pages/PoliticaPrivacidade"));
 // o chunk do conteúdo só é baixado depois da senha correta.
 const GuiaEtapas = lazy(() => import("@/pages/GuiaEtapas"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
+// Área administrativa (decisão do dono 05/12, fase 1 só leitura): SEM link em
+// menu público, noindex, e o código (inclusive o cliente do banco sba-dados)
+// só é baixado por quem abre /admin. Quem vê o quê é decidido no banco.
+const AdminApp = lazy(() => import("@/admin/AdminApp"));
 import { PortaoParceiros } from "@/components/PortaoParceiros";
 
 const Fallback = () => (
@@ -73,6 +77,8 @@ const App = () => {
               </PortaoParceiros>
             }
           />
+          {/* área administrativa: rota não listada, noindex, login por e-mail */}
+          <Route path="/admin/*" element={<AdminApp />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
