@@ -77,6 +77,11 @@
       "description": "Guia completo para parceiros e municípios: o que o STF decidiu no Tema 1130, os quatro caminhos do dinheiro retido, as 13 etapas do processo, o que se assina e quanto custa.",
       "noindex": true
     },
+    "/admin": {
+      "title": "Área administrativa — SBA Negócios",
+      "description": "Acesso restrito.",
+      "noindex": true
+    },
     "/residuos/consorcio-intermunicipal-residuos": {
       "title": "Consórcio intermunicipal de resíduos sólidos: como viabilizar a usina | SBA Negócios",
       "description": "Como um consórcio intermunicipal (Lei 11.107/2005) viabiliza uma usina de resíduos que nenhum município pequeno sustenta sozinho: escala, investimento dividido e modelo de contrato definido antes de assinar. Primeira leitura sem custo."
