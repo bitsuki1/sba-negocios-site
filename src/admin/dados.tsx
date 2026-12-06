@@ -75,6 +75,47 @@ export function useDados<T>(funcao: FuncaoAdmin) {
   return { dados, erro, carregando, recarregar: () => carregar(true) };
 }
 
+/** Lê várias funções de uma vez (a página da cidade, a visão geral). Cada uma é conferida no banco. */
+export function useVarios<T extends Partial<Record<FuncaoAdmin, unknown>>>(funcoes: FuncaoAdmin[]) {
+  const chave = funcoes.join(",");
+  const tudoNaMemoria = () => funcoes.every((f) => memoria.has(f));
+  const daMemoria = () => Object.fromEntries(funcoes.map((f) => [f, memoria.get(f)])) as T;
+  const [dados, setDados] = useState<T | undefined>(tudoNaMemoria() ? daMemoria() : undefined);
+  const [erro, setErro] = useState<string | null>(null);
+  const [carregando, setCarregando] = useState(!tudoNaMemoria());
+
+  const carregar = useCallback(
+    async (forcar = false) => {
+      if (!forcar && tudoNaMemoria()) {
+        setDados(daMemoria());
+        setCarregando(false);
+        return;
+      }
+      setCarregando(true);
+      setErro(null);
+      try {
+        await Promise.all(
+          funcoes.map(async (f) => {
+            if (forcar || !memoria.has(f)) memoria.set(f, await chamar(f));
+          }),
+        );
+        setDados(daMemoria());
+      } catch (e) {
+        setErro(mensagemDeErro(e));
+      } finally {
+        setCarregando(false);
+      }
+    },
+    [chave], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  useEffect(() => {
+    void carregar();
+  }, [carregar]);
+
+  return { dados, erro, carregando, recarregar: () => carregar(true) };
+}
+
 // ── formatação ───────────────────────────────────────────────────────────────
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const inteiro = new Intl.NumberFormat("pt-BR");
@@ -96,6 +137,47 @@ export function data(v: unknown): string {
   const s = String(v);
   const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
+}
+
+/** Número que ordena datas em aaaa-mm-dd ou dd/mm/aaaa (nulo se não for data). */
+export function dataOrdem(v: unknown): number | null {
+  if (!v) return null;
+  const s = String(v);
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return Number(m[1] + m[2] + m[3]);
+  m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  return m ? Number(m[3] + m[2] + m[1]) : null;
+}
+
+/** Valor em reais curto para os números grandes: «R$ 1,2 bi», «R$ 35,4 mi». */
+export function reaisCurto(v: unknown): string {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return "—";
+  const f = (x: number, suf: string) => `R$ ${x.toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: x < 10 ? 1 : 0 })} ${suf}`;
+  if (Math.abs(n) >= 1e9) return f(n / 1e9, "bi");
+  if (Math.abs(n) >= 1e6) return f(n / 1e6, "mi");
+  if (Math.abs(n) >= 1e3) return f(n / 1e3, "mil");
+  return brl.format(n);
+}
+
+/** Texto sem acento e minúsculo (para casar nomes). */
+export function semAcento(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+/** Baixa um CSV (separador «;», com BOM, para abrir certo no Excel em português). */
+export function baixarCsv(nome: string, cabecalho: string[], linhas: string[][]) {
+  const esc = (x: string) => (/[";\n\r]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x);
+  const corpo = [cabecalho, ...linhas].map((l) => l.map((c) => esc(c ?? "")).join(";")).join("\r\n");
+  const blob = new Blob(["\ufeff" + corpo], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nome;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function texto(v: unknown): string {
