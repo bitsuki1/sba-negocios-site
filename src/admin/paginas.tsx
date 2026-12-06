@@ -2,41 +2,20 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Pagina, Tabela, type Coluna } from "./Tabela";
-import { ComLinks, data, dataOrdem, numero, reais, reaisCurto, texto, useVarios, type Linha } from "./dados";
-import {
-  EM_NEGOCIACAO,
-  Etiqueta,
-  Legenda,
-  LEGENDA_ENVIO,
-  LEGENDA_ETAPAS,
-  LEGENDA_SELOS,
-  LEGENDA_SITUACOES,
-  ORDEM_ETAPAS,
-  etapa,
-  podeEnviar,
-  selo,
-} from "./rotulos";
-import {
-  BUSCA_CIDADE,
-  Cartao,
-  FILTROS_CIDADE,
-  LinkExterno,
-  caminhoCidade,
-  colunasCidade,
-  corEtapa,
-  n,
-  s,
-  useNomesConcorrentes,
-} from "./comum";
+import { ComLinks, data, dataOrdem, numero, reais, texto, useVarios, type Linha } from "./dados";
+import { Etiqueta, Legenda, LEGENDA_ENVIO, LEGENDA_ETAPAS, LEGENDA_SELOS, LEGENDA_SITUACOES, ORDEM_ETAPAS, podeEnviar, selo } from "./rotulos";
+import { BUSCA_CIDADE, ContatoClicavel, LinkExterno, aConfirmar, caminhoCidade, colunasCidade, filtrosCidade, n, s, useNomesConcorrentes } from "./comum";
+import { etapaViva, mapaCrm } from "./contas";
+import { useAlvos } from "./crm";
 
 // ============================================================================
-// As listas do Tema 1130 e do CRM. Cada linha de cidade abre a página da
-// cidade; cada tabela tem colunas a escolher, totais e exportar em CSV.
+// As listas do Tema 1130. Cada linha de cidade abre a página da cidade; cada
+// tabela tem informações a escolher, totais e «Baixar planilha».
 // ============================================================================
 
 const LEGENDA_CIDADE = [
-  { titulo: "Etapa do CRM", itens: LEGENDA_ETAPAS },
-  { titulo: "Situação", itens: LEGENDA_SITUACOES },
+  { titulo: "Etapa da venda", itens: LEGENDA_ETAPAS },
+  { titulo: "Estudo", itens: LEGENDA_SITUACOES },
   { titulo: "Pode enviar?", itens: LEGENDA_ENVIO },
 ];
 
@@ -47,30 +26,32 @@ function useFiltrosDoEndereco() {
 
 // ── Tema 1130 · Cidades (o controle por cidade) ──────────────────────────────
 export function Cidades() {
-  const { dados, erro, carregando, recarregar } = useVarios<{ admin_controle?: Linha[]; admin_concorrentes?: Linha[] }>([
+  const { dados, erro, carregando, recarregar, lidoEm } = useVarios<{ admin_controle?: Linha[]; admin_concorrentes?: Linha[] }>([
     "admin_controle",
     "admin_concorrentes",
   ]);
   const nomes = useNomesConcorrentes(dados?.admin_concorrentes);
+  const crm = mapaCrm(useAlvos().dados);
   const navegar = useNavigate();
   const iniciais = useFiltrosDoEndereco();
   const linhas = dados?.admin_controle ?? [];
   return (
     <Pagina
       sobretitulo="Tema 1130"
-      titulo="Todas as cidades, uma por linha"
-      descricao="O que temos de cada cidade: valor, situação, se pode enviar, quem está levando e se há concorrente. Use os filtros ou a busca; clique numa cidade para abrir tudo dela."
+      titulo="Todas as cidades"
+      descricao="Todas as cidades que a SBA acompanha, da maior para a menor em valor, com quem está vendendo e se já pode ir ao cliente. Toque numa cidade para ver tudo dela."
       carregando={carregando}
       erro={erro}
       vazio={!!dados && linhas.length === 0}
       onRecarregar={recarregar}
+      lidoEm={lidoEm}
     >
       <div className="space-y-4">
         <Tabela
           linhas={linhas}
-          colunas={colunasCidade(nomes)}
+          colunas={colunasCidade(nomes, { crm })}
           buscaEm={BUSCA_CIDADE}
-          filtros={FILTROS_CIDADE}
+          filtros={filtrosCidade(crm)}
           filtrosIniciais={iniciais}
           chaveDaLinha={(l) => s(l, "chave")}
           aoClicar={(l) => navegar(caminhoCidade(s(l, "chave")))}
@@ -86,7 +67,7 @@ export function Cidades() {
 
 // ── Tema 1130 · Estudos ──────────────────────────────────────────────────────
 export function Estudos() {
-  const { dados, erro, carregando, recarregar } = useVarios<{
+  const { dados, erro, carregando, recarregar, lidoEm } = useVarios<{
     admin_estudos?: Linha[];
     admin_controle?: Linha[];
     admin_concorrentes?: Linha[];
@@ -111,22 +92,27 @@ export function Estudos() {
 
   const extras: Coluna[] = [
     { chave: "maximo", titulo: "Valor máximo", direita: true, oculta: true, render: (l) => reais(l.maximo), ordenarPor: (l) => n(l, "maximo"), soma: "reais" },
-    { chave: "judicial", titulo: "Só pela via judicial", direita: true, oculta: true, render: (l) => reais(l.judicial), ordenarPor: (l) => n(l, "judicial"), soma: "reais" },
-    { chave: "estanc_anual", titulo: "Daqui para frente, por ano", direita: true, oculta: true, render: (l) => reais(l.estanc_anual), ordenarPor: (l) => n(l, "estanc_anual"), soma: "reais" },
-    { chave: "n_pecas", titulo: "Peças para baixar", direita: true, oculta: true, render: (l) => numero(l.n_pecas), soma: "numero" },
+    { chave: "judicial", titulo: "Só na Justiça", direita: true, oculta: true, render: (l) => reais(l.judicial), ordenarPor: (l) => n(l, "judicial"), soma: "reais" },
+    { chave: "estanc_anual", titulo: "A cada ano, daqui em diante", direita: true, oculta: true, render: (l) => reais(l.estanc_anual), ordenarPor: (l) => n(l, "estanc_anual"), soma: "reais" },
+    { chave: "n_pecas", titulo: "Documentos para baixar", direita: true, oculta: true, render: (l) => numero(l.n_pecas), soma: "numero" },
   ];
-  const colunas: Coluna[] = [...colunasCidade(nomes).map((c) => (c.chave === "selo_classe" ? { ...c, oculta: false } : c)), ...extras];
+  const crm = mapaCrm(useAlvos().dados);
+  const colunas: Coluna[] = [
+    ...colunasCidade(nomes, { crm }).map((c) => (c.chave === "selo_classe" ? { ...c, oculta: false, celular: "etiqueta" as const } : c)),
+    ...extras,
+  ];
 
   return (
     <Pagina
       sobretitulo="Tema 1130"
-      titulo="Os estudos de cada cidade"
-      descricao="Uma linha por cidade com estudo vigente: quanto ele achou, se foi aprovado e se já pode ir ao cliente. Clique numa cidade para ver os valores ano a ano e baixar as peças."
+      titulo="Cidades com estudo"
+      descricao="Só as cidades que já têm estudo: quanto ele achou, se foi aprovado e se já pode ir ao cliente. Toque para ver ano a ano e baixar os documentos."
       carregando={carregando}
       erro={erro}
       vazio={!!dados && linhas.length === 0}
-      textoVazio="Ainda não há estudos no banco: a carga dos estudos ainda não foi feita."
+      textoVazio="Ainda não há estudos para mostrar."
       onRecarregar={recarregar}
+      lidoEm={lidoEm}
     >
       <div className="space-y-4">
         <Tabela
@@ -134,9 +120,9 @@ export function Estudos() {
           colunas={colunas}
           buscaEm={[...BUSCA_CIDADE, "pasta", "run_dir", "selo_classe"]}
           filtros={[
-            ...FILTROS_CIDADE.slice(0, 3),
-            { chave: "selo", titulo: "Selo", valor: (l) => selo(l.selo_classe).rotulo },
-            ...FILTROS_CIDADE.slice(3),
+            ...filtrosCidade(crm).slice(0, 3),
+            { chave: "selo", titulo: "Aprovação", valor: (l) => selo(l.selo_classe).rotulo },
+            ...filtrosCidade(crm).slice(3),
           ]}
           filtrosIniciais={iniciais}
           chaveDaLinha={(l) => s(l, "run_dir") || s(l, "pasta")}
@@ -145,7 +131,7 @@ export function Estudos() {
           unidade={["estudo", "estudos"]}
           ordemInicial={{ chave: "valor_conservador", asc: false }}
         />
-        <Legenda grupos={[...LEGENDA_CIDADE, { titulo: "Selo do estudo", itens: LEGENDA_SELOS }]} />
+        <Legenda grupos={[...LEGENDA_CIDADE, { titulo: "Aprovação do estudo", itens: LEGENDA_SELOS }]} />
       </div>
     </Pagina>
   );
@@ -153,11 +139,12 @@ export function Estudos() {
 
 // ── Tema 1130 · Concorrentes e contratos ─────────────────────────────────────
 export function Concorrentes() {
-  const { dados, erro, carregando, recarregar } = useVarios<{ admin_concorrentes?: Linha[]; admin_controle?: Linha[] }>([
+  const { dados, erro, carregando, recarregar, lidoEm } = useVarios<{ admin_concorrentes?: Linha[]; admin_controle?: Linha[] }>([
     "admin_concorrentes",
     "admin_controle",
   ]);
   const navegar = useNavigate();
+  const crm = mapaCrm(useAlvos().dados);
   const [visao, setVisao] = useState<"contratos" | "concorrentes">("contratos");
   const porIbge = useMemo(
     () => new Map((dados?.admin_controle ?? []).filter((c) => c.municipio_ibge).map((c) => [Number(c.municipio_ibge), c])),
@@ -176,7 +163,7 @@ export function Concorrentes() {
             chave_cidade: cid ? s(cid, "chave") : "",
             parceiro: cid ? cid.parceiro : null,
             valor_conservador: cid ? cid.valor_conservador : null,
-            status_crm: cid ? cid.status_crm : null,
+            linha_cidade: cid ?? null,
           } as Linha;
         }),
       ),
@@ -186,12 +173,12 @@ export function Concorrentes() {
     { chave: "nome", titulo: "Concorrente", render: (l) => <span className="font-medium text-primary-dark">{s(l, "nome")}</span> },
     { chave: "uf_sede", titulo: "Sede", render: (l) => texto(l.uf_sede) },
     { chave: "tipo", titulo: "Tipo", render: (l) => texto(l.tipo) },
-    { chave: "percentual_honorario", titulo: "Honorário", render: (l) => texto(l.percentual_honorario) },
+    { chave: "percentual_honorario", titulo: "Quanto cobram", render: (l) => texto(l.percentual_honorario) },
     { chave: "modelo_cobranca", titulo: "Como cobra", oculta: true, render: (l) => texto(l.modelo_cobranca) },
     { chave: "cnpj", titulo: "CNPJ", oculta: true, render: (l) => texto(l.cnpj) },
     {
       chave: "contratos",
-      titulo: "Contratos achados",
+      titulo: "Contratos encontrados",
       direita: true,
       render: (l) => numero((l.contratos as Linha[])?.length ?? 0),
       csv: (l) => String((l.contratos as Linha[])?.length ?? 0),
@@ -203,7 +190,7 @@ export function Concorrentes() {
   const colContr: Coluna[] = [
     {
       chave: "municipio_txt",
-      titulo: "Onde",
+      titulo: "Cidade",
       render: (l) =>
         l.chave_cidade ? (
           <Link to={caminhoCidade(s(l, "chave_cidade"))} onClick={(e) => e.stopPropagation()} className="font-medium text-primary-dark hover:text-primary hover:underline">
@@ -214,18 +201,24 @@ export function Concorrentes() {
         ),
       csv: (l) => texto(l.municipio_txt ?? l.ente),
     },
-    { chave: "uf", titulo: "UF" },
-    { chave: "concorrente", titulo: "Concorrente" },
-    { chave: "data_contrato", titulo: "Data do contrato", render: (l) => data(l.data_contrato), ordenarPor: (l) => dataOrdem(l.data_contrato) },
+    { chave: "uf", titulo: "Estado" },
+    { chave: "concorrente", titulo: "Concorrente", celular: "texto" },
+    { chave: "data_contrato", titulo: "Data do contrato", celular: "texto", render: (l) => data(l.data_contrato), ordenarPor: (l) => dataOrdem(l.data_contrato) },
     { chave: "situacao", titulo: "Situação do contrato", render: (l) => texto(l.situacao) },
-    { chave: "valor_ou_percentual", titulo: "Valor ou %", render: (l) => texto(l.valor_ou_percentual) },
+    { chave: "valor_ou_percentual", titulo: "Valor ou percentual", celular: "texto", render: (l) => texto(l.valor_ou_percentual) },
     { chave: "parceiro", titulo: "Nosso parceiro lá", render: (l) => texto(l.parceiro) },
-    { chave: "status_crm", titulo: "Nossa etapa", render: (l) => (l.chave_cidade ? <Etiqueta r={etapa(l.status_crm)} /> : "—"), csv: (l) => (l.chave_cidade ? etapa(l.status_crm).rotulo : "") },
-    { chave: "valor_conservador", titulo: "Nosso valor conservador", direita: true, render: (l) => reais(l.valor_conservador), ordenarPor: (l) => n(l, "valor_conservador"), soma: "reais" },
+    {
+      chave: "status_crm",
+      titulo: "Nossa etapa da venda",
+      celular: "etiqueta",
+      render: (l) => (l.linha_cidade ? <Etiqueta r={etapaViva(l.linha_cidade as Linha, crm)} /> : "—"),
+      csv: (l) => (l.linha_cidade ? etapaViva(l.linha_cidade as Linha, crm).rotulo : ""),
+    },
+    { chave: "valor_conservador", titulo: "Nosso valor mínimo", direita: true, celular: "valor", render: (l) => reais(l.valor_conservador), ordenarPor: (l) => n(l, "valor_conservador"), soma: "reais" },
     { chave: "objeto", titulo: "Objeto", oculta: true, larga: true, render: (l) => texto(l.objeto) },
-    { chave: "pagamento_exito_localizado", titulo: "Pagamento de êxito achado?", oculta: true, render: (l) => texto(l.pagamento_exito_localizado) },
+    { chave: "pagamento_exito_localizado", titulo: "Já receberam pelo resultado?", oculta: true, render: (l) => texto(l.pagamento_exito_localizado) },
     { chave: "valor_pago", titulo: "Valor pago", oculta: true, render: (l) => texto(l.valor_pago) },
-    { chave: "observacao", titulo: "Observação (com link do PNCP)", oculta: true, larga: true, render: (l) => <ComLinks valor={l.observacao} />, csv: (l) => s(l, "observacao") },
+    { chave: "observacao", titulo: "Observação (com link do contrato)", oculta: true, larga: true, render: (l) => <ComLinks valor={l.observacao} />, csv: (l) => s(l, "observacao") },
   ];
   const abas = (
     <div className="inline-flex rounded-xl border border-border bg-card p-1 text-sm">
@@ -234,9 +227,9 @@ export function Concorrentes() {
           key={v}
           type="button"
           onClick={() => setVisao(v)}
-          className={cn("rounded-lg px-4 py-2", visao === v ? "bg-primary text-primary-foreground" : "hover:bg-secondary")}
+          className={cn("min-h-11 rounded-lg px-4 py-2", visao === v ? "bg-primary text-primary-foreground" : "hover:bg-secondary")}
         >
-          {v === "concorrentes" ? `Os concorrentes (${lista.length})` : `Os contratos, cidade a cidade (${contratos.length})`}
+          {v === "concorrentes" ? `Concorrentes (${lista.length})` : `Contratos por cidade (${contratos.length})`}
         </button>
       ))}
     </div>
@@ -244,12 +237,13 @@ export function Concorrentes() {
   return (
     <Pagina
       sobretitulo="Tema 1130"
-      titulo="Quem mais vende a recuperação do IRRF"
-      descricao="Escritórios e empresas que oferecem a mesma recuperação às prefeituras, e os contratos achados em cada cidade (com o link do Portal Nacional de Contratações Públicas, o PNCP, quando houver)."
+      titulo="Concorrentes"
+      descricao="Quem mais oferece esta recuperação às prefeituras e onde já tem contrato, com o link do contrato quando houver. Serve para saber onde chegamos tarde."
       carregando={carregando}
       erro={erro}
       vazio={!!dados && lista.length === 0}
       onRecarregar={recarregar}
+      lidoEm={lidoEm}
     >
       <div className="space-y-4">
         {abas}
@@ -272,12 +266,12 @@ export function Concorrentes() {
                       {texto(k.municipio_txt ?? k.ente)}/{texto(k.uf)}
                     </span>{" "}
                     · {data(k.data_contrato)} · {texto(k.situacao)} · {texto(k.valor_ou_percentual)}
-                    <div className="mt-1 text-xs text-muted-foreground">
+                    <div className="mt-1 text-[13px] text-muted-foreground">
                       <ComLinks valor={k.observacao} />
                     </div>
                   </li>
                 ))}
-                {!((l.contratos as Linha[]) ?? []).length && <li className="text-muted-foreground">Nenhum contrato achado deste concorrente.</li>}
+                {!((l.contratos as Linha[]) ?? []).length && <li className="text-muted-foreground">Nenhum contrato encontrado deste concorrente.</li>}
               </ul>
             )}
           />
@@ -288,10 +282,10 @@ export function Concorrentes() {
             colunas={colContr}
             buscaEm={["municipio_txt", "ente", "uf", "concorrente", "objeto", "observacao", "situacao", "parceiro"]}
             filtros={[
-              { chave: "uf", titulo: "UF" },
+              { chave: "uf", titulo: "Estado" },
               { chave: "situacao", titulo: "Situação do contrato" },
               { chave: "concorrente", titulo: "Concorrente" },
-              { chave: "nossa", titulo: "Cidade nossa?", valor: (l) => (l.chave_cidade ? "está no nosso controle" : "fora do controle") },
+              { chave: "nossa", titulo: "Está na nossa lista?", valor: (l) => (l.chave_cidade ? "sim" : "não") },
             ]}
             chaveDaLinha={(l, i) => `${s(l, "concorrente_slug")}-${i}`}
             aoClicar={(l) => (l.chave_cidade ? navegar(caminhoCidade(s(l, "chave_cidade"))) : undefined)}
@@ -307,20 +301,22 @@ export function Concorrentes() {
 
 // ── Tema 1130 · Quem decide nas 30 maiores ───────────────────────────────────
 export function Decisores() {
-  const { dados, erro, carregando, recarregar } = useVarios<{ admin_decisores?: Linha[]; admin_controle?: Linha[] }>([
+  const { dados, erro, carregando, recarregar, lidoEm } = useVarios<{ admin_decisores?: Linha[]; admin_controle?: Linha[] }>([
     "admin_decisores",
     "admin_controle",
   ]);
   const navegar = useNavigate();
+  const crm = mapaCrm(useAlvos().dados);
+  const etapaDe = (l: Linha) => (l.linha_cidade ? etapaViva(l.linha_cidade as Linha, crm) : etapaViva({ no_cadastro: false }));
   const linhas = useMemo(() => {
     const porIbge = new Map((dados?.admin_controle ?? []).filter((c) => c.municipio_ibge).map((c) => [Number(c.municipio_ibge), c]));
     return (dados?.admin_decisores ?? []).map((d) => {
       const c = d.ibge ? porIbge.get(Number(d.ibge)) : undefined;
-      return { ...d, chave: c ? s(c, "chave") : "", parceiro: c ? c.parceiro : null } as Linha;
+      return { ...d, chave: c ? s(c, "chave") : "", parceiro: c ? c.parceiro : null, linha_cidade: c ?? null } as Linha;
     });
   }, [dados]);
   const colunas: Coluna[] = [
-    { chave: "ordem", titulo: "Nº", direita: true, ordenarPor: (l) => n(l, "ordem") },
+    { chave: "ordem", titulo: "Posição", direita: true, ordenarPor: (l) => n(l, "ordem") },
     {
       chave: "cidade",
       titulo: "Cidade",
@@ -334,28 +330,28 @@ export function Decisores() {
         ),
       csv: (l) => s(l, "cidade"),
     },
-    { chave: "uf", titulo: "UF" },
-    { chave: "cargo", titulo: "Cargo", render: (l) => texto(l.cargo) },
-    { chave: "nome", titulo: "Nome", render: (l) => <span className="font-medium">{texto(l.nome)}</span>, csv: (l) => s(l, "nome") },
-    { chave: "contato_institucional", titulo: "Contato oficial", larga: true, render: (l) => texto(l.contato_institucional) },
-    { chave: "piso_selado_valor", titulo: "Valor conservador", direita: true, render: (l) => reais(l.piso_selado_valor), ordenarPor: (l) => n(l, "piso_selado_valor") },
-    { chave: "status_crm", titulo: "Etapa do CRM", render: (l) => <Etiqueta r={etapa(l.status_crm)} />, csv: (l) => etapa(l.status_crm).rotulo },
+    { chave: "uf", titulo: "Estado" },
+    { chave: "cargo", titulo: "Cargo", celular: "texto", render: (l) => texto(l.cargo) },
+    { chave: "nome", titulo: "Nome", celular: "texto", render: (l) => <span className="font-medium">{aConfirmar(l.nome)}</span>, csv: (l) => s(l, "nome") },
+    { chave: "contato_institucional", titulo: "Contato oficial", larga: true, celular: "texto", render: (l) => <ContatoClicavel valor={l.contato_institucional} /> },
+    { chave: "piso_selado_valor", titulo: "Valor mínimo", direita: true, render: (l) => reais(l.piso_selado_valor), ordenarPor: (l) => n(l, "piso_selado_valor") },
+    { chave: "status_crm", titulo: "Etapa da venda", render: (l) => <Etiqueta r={etapaDe(l)} />, csv: (l) => etapaDe(l).rotulo },
     { chave: "pode_enviar", titulo: "Pode enviar?", render: (l) => <Etiqueta r={podeEnviar(l.pode_enviar)} />, csv: (l) => podeEnviar(l.pode_enviar).rotulo },
     { chave: "fonte", titulo: "Fonte", render: (l) => <LinkExterno href={l.fonte}>página oficial</LinkExterno>, csv: (l) => s(l, "fonte") },
     { chave: "parceiro", titulo: "Parceiro", oculta: true, render: (l) => texto(l.parceiro) },
-    { chave: "situacao_da_informacao", titulo: "A informação está…", oculta: true, render: (l) => texto(l.situacao_da_informacao) },
-    { chave: "data_da_fonte", titulo: "Quando foi lida", oculta: true, render: (l) => texto(l.data_da_fonte) },
-    { chave: "placar", titulo: "Placar da fonte", oculta: true, render: (l) => texto(l.placar) },
+    { chave: "situacao_da_informacao", titulo: "Confirmação", oculta: true, render: (l) => aConfirmar(l.situacao_da_informacao) },
+    { chave: "data_da_fonte", titulo: "Conferido em", oculta: true, render: (l) => texto(l.data_da_fonte) },
   ];
   return (
     <Pagina
       sobretitulo="Tema 1130"
       titulo="Quem decide nas 30 cidades de maior valor"
-      descricao="Prefeito, finanças e jurídico de cada uma, com o contato oficial e a página de onde veio cada nome. Clique numa linha para abrir a cidade."
+      descricao="Prefeito, secretário de finanças e jurídico de cada uma, com o contato oficial. Toque no telefone ou no e-mail para falar direto."
       carregando={carregando}
       erro={erro}
       vazio={!!dados && linhas.length === 0}
       onRecarregar={recarregar}
+      lidoEm={lidoEm}
     >
       <Tabela
         linhas={linhas}
@@ -364,7 +360,7 @@ export function Decisores() {
         filtros={[
           { chave: "cidade", titulo: "Cidade" },
           { chave: "cargo", titulo: "Cargo" },
-          { chave: "etapa", titulo: "Etapa do CRM", valor: (l) => etapa(l.status_crm).rotulo, ordem: ORDEM_ETAPAS },
+          { chave: "etapa", titulo: "Etapa da venda", valor: (l) => etapaDe(l).rotulo, ordem: ORDEM_ETAPAS },
         ]}
         chaveDaLinha={(l, i) => `${s(l, "ordem")}-${s(l, "cargo")}-${i}`}
         aoClicar={(l) => (l.chave ? navegar(caminhoCidade(s(l, "chave"))) : undefined)}
@@ -372,88 +368,6 @@ export function Decisores() {
         unidade={["pessoa", "pessoas"]}
         ordemInicial={{ chave: "ordem", asc: true }}
       />
-    </Pagina>
-  );
-}
-
-// ── CRM · Visão geral (o funil) ──────────────────────────────────────────────
-export function CrmVisao() {
-  const { dados, erro, carregando, recarregar } = useVarios<{ admin_controle?: Linha[]; admin_concorrentes?: Linha[] }>([
-    "admin_controle",
-    "admin_concorrentes",
-  ]);
-  const nomes = useNomesConcorrentes(dados?.admin_concorrentes);
-  const navegar = useNavigate();
-  const iniciais = useFiltrosDoEndereco();
-  const linhas = useMemo(() => (dados?.admin_controle ?? []).filter((l) => l.no_cadastro), [dados]);
-  const grupos = useMemo(() => {
-    const m = new Map<string, { n: number; valor: number; prontas: number; conc: number }>();
-    for (const l of linhas) {
-      const e = etapa(l.status_crm).rotulo;
-      const g = m.get(e) ?? { n: 0, valor: 0, prontas: 0, conc: 0 };
-      g.n += 1;
-      g.valor += Number(l.valor_conservador) || 0;
-      if (s(l, "pode_enviar").toUpperCase() === "SIM") g.prontas += 1;
-      if (l.tem_concorrente) g.conc += 1;
-      m.set(e, g);
-    }
-    return [...ORDEM_ETAPAS, ...[...m.keys()].filter((k) => !ORDEM_ETAPAS.includes(k))].filter((e) => m.has(e)).map((e) => [e, m.get(e)!] as const);
-  }, [linhas]);
-  const emNeg = grupos.filter(([e]) => EM_NEGOCIACAO.includes(e));
-  return (
-    <Pagina
-      sobretitulo="CRM"
-      titulo="As cidades do Cadastro, etapa por etapa"
-      descricao="Onde está cada cidade do seu Cadastro na venda (a coluna «Status CRM»). Clique numa etapa para ver as cidades dela. O CRM para anotar contatos chega na fase 2; por enquanto é só leitura."
-      carregando={carregando}
-      erro={erro}
-      vazio={!!dados && linhas.length === 0}
-      onRecarregar={recarregar}
-    >
-      <div className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Cartao tom="destaque" titulo="Cidades no Cadastro" valor={numero(linhas.length)} detalhe={<>somam {reaisCurto(linhas.reduce((a, l) => a + (Number(l.valor_conservador) || 0), 0))}</>} />
-          <Cartao
-            titulo="Em negociação"
-            valor={numero(emNeg.reduce((a, [, g]) => a + g.n, 0))}
-            detalhe={<>somam {reaisCurto(emNeg.reduce((a, [, g]) => a + g.valor, 0))}</>}
-          />
-          <Cartao tom="verde" titulo="Prontas para enviar" valor={numero(grupos.reduce((a, [, g]) => a + g.prontas, 0))} para={`?envio=${encodeURIComponent("Pode enviar")}`} />
-          <Cartao titulo="Com concorrente" valor={numero(grupos.reduce((a, [, g]) => a + g.conc, 0))} para={`?concorrente=${encodeURIComponent("com concorrente")}`} />
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-          {grupos.map(([e, g]) => (
-            <Link
-              key={e}
-              to={iniciais.etapa === e ? "?" : `?etapa=${encodeURIComponent(e)}`}
-              className={cn(
-                "rounded-2xl border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md",
-                iniciais.etapa === e ? "border-primary ring-2 ring-primary/30" : "border-border",
-              )}
-            >
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <span className={cn("h-2.5 w-2.5 rounded-full", corEtapa(e))} /> {e}
-              </div>
-              <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-primary-dark">{numero(g.n)}</p>
-              <p className="text-sm text-muted-foreground">{reaisCurto(g.valor)}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{numero(g.prontas)} prontas</p>
-            </Link>
-          ))}
-        </div>
-        <Tabela
-          linhas={linhas}
-          colunas={colunasCidade(nomes).map((c) => (["responsavel", "sub_parceiro"].includes(c.chave) ? { ...c, oculta: false } : c))}
-          buscaEm={BUSCA_CIDADE}
-          filtros={[...FILTROS_CIDADE, { chave: "responsavel", titulo: "Responsável" }]}
-          filtrosIniciais={iniciais}
-          chaveDaLinha={(l) => s(l, "chave")}
-          aoClicar={(l) => navegar(caminhoCidade(s(l, "chave")))}
-          nomeCsv="crm-cidades-do-cadastro"
-          unidade={["cidade", "cidades"]}
-          ordemInicial={{ chave: "valor_conservador", asc: false }}
-        />
-        <Legenda grupos={LEGENDA_CIDADE} />
-      </div>
     </Pagina>
   );
 }
