@@ -17,43 +17,43 @@ import { cn } from "@/lib/utils";
 import { sbaDados, ADMIN_REDIRECT } from "@/lib/sbaDados";
 import logoSba from "@/assets/logo-sba-horizontal.png";
 import { chamar, limparMemoria, mensagemDeErro } from "./dados";
-import {
-  Concorrentes,
-  ConsorcioMunicipios,
-  Consorcios,
-  Controle,
-  Crm,
-  Decisores,
-  Estudos,
-  Funil,
-  Inicio,
-} from "./paginas";
+import { VisaoGeral } from "./visao";
+import { BASE_1130, BASE_CRM, ParceiroDetalhe, Parceiros } from "./parceiros";
+import { Cidade } from "./cidade";
+import { Cidades, Concorrentes, CrmVisao, Decisores, Estudos } from "./paginas";
+import { Consorcios, Municipios, ParceiroResiduos, ParceirosResiduos, VisaoResiduos } from "./residuos";
 
-// ── o menu: produto → submenus ───────────────────────────────────────────────
-const MENU: { produto: string; icone: ReactNode; itens: [string, string][] }[] = [
+// ── o menu: produto → submenus («Visão geral» e «Parceiros» no topo de cada um) ─
+const MENU: { produto: string; icone: ReactNode; itens: [string, string, boolean?][] }[] = [
   {
     produto: "Tema 1130",
     icone: <FileStack className="h-4 w-4" />,
     itens: [
+      ["/admin/tema-1130", "Visão geral", true],
+      ["/admin/tema-1130/parceiros", "Parceiros"],
+      ["/admin/tema-1130/cidades", "Todas as cidades"],
       ["/admin/tema-1130/estudos", "Estudos"],
-      ["/admin/tema-1130/controle", "Controle por cidade"],
-      ["/admin/tema-1130/concorrentes", "Concorrentes e contratos"],
-      ["/admin/tema-1130/decisores", "Quem decide nas 30 maiores"],
-      ["/admin/tema-1130/funil", "Funil"],
+      ["/admin/tema-1130/concorrentes", "Concorrentes"],
+      ["/admin/tema-1130/decisores", "Quem decide"],
     ],
   },
   {
     produto: "Resíduos & Energia",
     icone: <Leaf className="h-4 w-4" />,
     itens: [
+      ["/admin/residuos", "Visão geral", true],
+      ["/admin/residuos/parceiros", "Parceiros"],
       ["/admin/residuos/consorcios", "Consórcios"],
-      ["/admin/residuos/consorcio-municipios", "Consórcio × municípios"],
+      ["/admin/residuos/municipios", "Municípios dos consórcios"],
     ],
   },
   {
     produto: "CRM",
     icone: <Users className="h-4 w-4" />,
-    itens: [["/admin/crm", "CRM (fase 2)"]],
+    itens: [
+      ["/admin/crm", "Visão geral", true],
+      ["/admin/crm/parceiros", "Parceiros"],
+    ],
   },
 ];
 
@@ -161,15 +161,15 @@ function Moldura({ email, onSair, children }: { email: string; onSair: () => voi
   useEffect(() => setAberto(false), [pathname]);
 
   const menu = (
-    <nav className="space-y-4 text-sm" aria-label="Menu da área administrativa">
+    <nav className="space-y-5 text-sm" aria-label="Menu da área administrativa">
       <NavLink
         to="/admin"
         end
         className={({ isActive }) =>
-          cn("flex items-center gap-2 rounded-md px-3 py-2 font-semibold", isActive ? "bg-primary text-primary-foreground" : "hover:bg-secondary")
+          cn("flex items-center gap-2 rounded-lg px-3 py-2.5 font-semibold", isActive ? "bg-primary text-primary-foreground" : "text-primary-dark hover:bg-secondary")
         }
       >
-        <BarChart3 className="h-4 w-4" /> Início
+        <BarChart3 className="h-4 w-4" /> Como está a SBA hoje
       </NavLink>
       {MENU.map((g) => {
         const fechado = fechados[g.produto];
@@ -178,7 +178,7 @@ function Moldura({ email, onSair, children }: { email: string; onSair: () => voi
             <button
               type="button"
               onClick={() => setFechados((f) => ({ ...f, [g.produto]: !f[g.produto] }))}
-              className="flex w-full items-center gap-2 px-3 py-1 text-xs font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground"
+              className="flex w-full items-center gap-2 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
               aria-expanded={!fechado}
             >
               {g.icone}
@@ -187,14 +187,15 @@ function Moldura({ email, onSair, children }: { email: string; onSair: () => voi
             </button>
             {!fechado && (
               <ul className="mt-1 space-y-0.5">
-                {g.itens.map(([to, rotulo]) => (
+                {g.itens.map(([to, rotulo, fim]) => (
                   <li key={to}>
                     <NavLink
                       to={to}
+                      end={fim}
                       className={({ isActive }) =>
                         cn(
-                          "block rounded-md py-1.5 pl-9 pr-3",
-                          isActive ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary",
+                          "block rounded-lg py-2 pl-9 pr-3",
+                          isActive ? "bg-secondary font-semibold text-primary" : "text-foreground hover:bg-secondary/70",
                         )
                       }
                     >
@@ -211,7 +212,7 @@ function Moldura({ email, onSair, children }: { email: string; onSair: () => voi
   );
 
   return (
-    <div className="min-h-screen bg-muted/40">
+    <div className="min-h-screen bg-secondary/40">
       <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background px-4">
         <button
           type="button"
@@ -247,7 +248,7 @@ function Moldura({ email, onSair, children }: { email: string; onSair: () => voi
             <aside className="relative h-full w-72 max-w-[85vw] overflow-y-auto border-r border-border bg-background p-4">{menu}</aside>
           </div>
         )}
-        <main className="min-w-0 flex-1 p-4 md:p-6 lg:p-8">{children}</main>
+        <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8 lg:px-10">{children}</main>
       </div>
     </div>
   );
@@ -331,17 +332,27 @@ export default function AdminApp() {
   return (
     <Moldura email={email} onSair={sair}>
       <Routes>
-        <Route index element={<Inicio nome={acesso.estado === "ok" ? acesso.nome : undefined} />} />
-        <Route path="tema-1130" element={<Navigate to="/admin/tema-1130/estudos" replace />} />
+        <Route index element={<VisaoGeral nome={acesso.estado === "ok" ? acesso.nome : undefined} />} />
+        <Route path="cidade/:chave" element={<Cidade />} />
+        <Route path="tema-1130" element={<VisaoGeral geral={false} />} />
+        <Route path="tema-1130/parceiros" element={<Parceiros base={BASE_1130} />} />
+        <Route path="tema-1130/parceiros/:slug" element={<ParceiroDetalhe base={BASE_1130} />} />
+        <Route path="tema-1130/cidades" element={<Cidades />} />
         <Route path="tema-1130/estudos" element={<Estudos />} />
-        <Route path="tema-1130/controle" element={<Controle />} />
         <Route path="tema-1130/concorrentes" element={<Concorrentes />} />
         <Route path="tema-1130/decisores" element={<Decisores />} />
-        <Route path="tema-1130/funil" element={<Funil />} />
-        <Route path="residuos" element={<Navigate to="/admin/residuos/consorcios" replace />} />
+        {/* endereços da fase 1, para quem guardou o link */}
+        <Route path="tema-1130/controle" element={<Navigate to="/admin/tema-1130/cidades" replace />} />
+        <Route path="tema-1130/funil" element={<Navigate to="/admin/crm" replace />} />
+        <Route path="residuos" element={<VisaoResiduos />} />
+        <Route path="residuos/parceiros" element={<ParceirosResiduos />} />
+        <Route path="residuos/parceiros/:slug" element={<ParceiroResiduos />} />
         <Route path="residuos/consorcios" element={<Consorcios />} />
-        <Route path="residuos/consorcio-municipios" element={<ConsorcioMunicipios />} />
-        <Route path="crm" element={<Crm />} />
+        <Route path="residuos/municipios" element={<Municipios />} />
+        <Route path="residuos/consorcio-municipios" element={<Navigate to="/admin/residuos/municipios" replace />} />
+        <Route path="crm" element={<CrmVisao />} />
+        <Route path="crm/parceiros" element={<Parceiros base={BASE_CRM} />} />
+        <Route path="crm/parceiros/:slug" element={<ParceiroDetalhe base={BASE_CRM} />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </Moldura>
