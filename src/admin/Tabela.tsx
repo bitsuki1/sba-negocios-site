@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Columns3, Download, RefreshCw, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { baixarCsv, numero, reais, semAcento, texto, type Linha } from "./dados";
+import { baixarCsv, lidoAs, numero, reais, reaisCurto, semAcento, texto, type Linha } from "./dados";
 
 // ============================================================================
 // Tabela da área administrativa: busca, filtros (listas suspensas), ordenar
@@ -24,6 +24,9 @@ export interface Coluna {
   oculta?: boolean;
   /** soma no rodapé: em reais, em número, ou uma conta própria */
   soma?: "reais" | "numero" | ((visiveis: Linha[]) => ReactNode);
+  /** no celular: «valor» (grande, à direita do nome), «etiqueta» (na 2ª linha) ou «texto» (linha miúda embaixo).
+   *  Coluna sem esta marca não aparece no cartão do celular (o cartão é curto de propósito). */
+  celular?: "valor" | "etiqueta" | "texto";
 }
 
 export interface Filtro {
@@ -53,9 +56,12 @@ interface Props {
   unidade?: [string, string];
   /** ordem ao abrir */
   ordemInicial?: { chave: string; asc: boolean };
+  /** texto do rodapé no lugar de «Total · N linhas» (ex.: parceiros, para não contar «sem parceiro» como parceiro) */
+  rotuloTotal?: (visiveis: Linha[]) => ReactNode;
 }
 
 const PASSO = 50;
+const PASSO_CELULAR = 30;
 
 function valorFiltro(f: Filtro, l: Linha): string {
   if (f.valor) return f.valor(l);
@@ -85,6 +91,7 @@ export function Tabela({
   nomeCsv,
   unidade = ["linha", "linhas"],
   ordemInicial,
+  rotuloTotal,
 }: Props) {
   // «busca» no endereço preenche a caixa de procurar; o resto são os filtros
   const separar = (f?: Record<string, string>) => {
@@ -96,6 +103,7 @@ export function Tabela({
   const [ordem, setOrdem] = useState<{ chave: string; asc: boolean } | null>(ordemInicial ?? null);
   const [aberta, setAberta] = useState<string | null>(null);
   const [limite, setLimite] = useState(PASSO);
+  const [limiteCel, setLimiteCel] = useState(PASSO_CELULAR);
   const [mostrar, setMostrar] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(colunas.map((c) => [c.chave, !c.oculta])),
   );
@@ -110,6 +118,7 @@ export function Tabela({
     setEscolhas(resto);
     setBusca(b);
     setLimite(PASSO);
+    setLimiteCel(PASSO_CELULAR);
   }, [chaveIniciais]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -186,7 +195,11 @@ export function Tabela({
     setBusca("");
     setEscolhas({});
     setLimite(PASSO);
+    setLimiteCel(PASSO_CELULAR);
   };
+  const nFiltros = Object.values(escolhas).filter(Boolean).length;
+  const rotuloRodape = (v: Linha[]) =>
+    rotuloTotal ? rotuloTotal(v) : `Total · ${numero(v.length)} ${v.length === 1 ? unidade[0] : unidade[1]}`;
 
   const exportar = () => {
     baixarCsv(
@@ -204,7 +217,7 @@ export function Tabela({
       <div className="rounded-xl border border-border bg-card p-3 sm:p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
           <label className="relative block flex-1 lg:min-w-[16rem] lg:max-w-sm">
-            <span className="mb-1 block text-xs font-medium text-muted-foreground">Procurar</span>
+            <span className="mb-1 block text-[13px] font-medium text-muted-foreground">Buscar</span>
             <Search className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 text-muted-foreground" />
             <input
               type="search"
@@ -212,9 +225,10 @@ export function Tabela({
               onChange={(e) => {
                 setBusca(e.target.value);
                 setLimite(PASSO);
+                setLimiteCel(PASSO_CELULAR);
               }}
-              placeholder="nome, parceiro, UF…"
-              className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm focus-visible:ring-2 focus-visible:ring-ring"
+              placeholder="cidade, parceiro ou estado"
+              className="h-11 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm focus-visible:ring-2 focus-visible:ring-ring"
             />
           </label>
           {filtros.length > 0 && (
@@ -222,11 +236,11 @@ export function Tabela({
               type="button"
               onClick={() => setFiltrosAbertos((v) => !v)}
               aria-expanded={filtrosAbertos}
-              className="inline-flex h-10 items-center justify-between rounded-lg border border-border px-3 text-sm sm:hidden"
+              className="inline-flex h-11 items-center justify-between rounded-lg border border-border px-3 text-sm sm:hidden"
             >
               <span>
                 Filtros
-                {Object.values(escolhas).filter(Boolean).length ? ` (${Object.values(escolhas).filter(Boolean).length} escolhido)` : ""}
+                {nFiltros ? ` (${nFiltros} ${nFiltros === 1 ? "ligado" : "ligados"})` : ""}
               </span>
               <ChevronDown className={cn("h-4 w-4 transition-transform", filtrosAbertos && "rotate-180")} />
             </button>
@@ -234,15 +248,16 @@ export function Tabela({
           <div className={cn("grid-cols-2 gap-3 sm:flex sm:flex-wrap", filtrosAbertos ? "grid" : "hidden")}>
             {filtros.map((f) => (
               <label key={f.chave} className="block min-w-0 text-sm">
-                <span className="mb-1 block text-xs font-medium text-muted-foreground">{f.titulo}</span>
+                <span className="mb-1 block text-[13px] font-medium text-muted-foreground">{f.titulo}</span>
                 <select
                   value={escolhas[f.chave] ?? ""}
                   onChange={(e) => {
                     setEscolhas((s) => ({ ...s, [f.chave]: e.target.value }));
                     setLimite(PASSO);
+                    setLimiteCel(PASSO_CELULAR);
                   }}
                   className={cn(
-                    "h-10 w-full rounded-lg border bg-background px-2 text-sm sm:w-auto sm:max-w-[13rem]",
+                    "h-11 w-full rounded-lg border bg-background px-2 text-sm sm:w-auto sm:max-w-[13rem]",
                     escolhas[f.chave] ? "border-primary ring-1 ring-primary" : "border-input",
                   )}
                 >
@@ -261,28 +276,28 @@ export function Tabela({
               <button
                 type="button"
                 onClick={limpar}
-                className="inline-flex h-10 items-center gap-1 rounded-lg px-3 text-sm text-primary hover:bg-secondary"
+                className="inline-flex h-11 items-center gap-1 rounded-lg px-3 text-sm text-primary hover:bg-secondary"
               >
                 <X className="h-4 w-4" /> limpar filtros
               </button>
             )}
-            <div className="relative" ref={caixaSeletor}>
+            <div className="relative hidden md:block" ref={caixaSeletor}>
               <button
                 type="button"
                 onClick={() => setSeletor((v) => !v)}
                 aria-expanded={seletor}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-sm hover:bg-secondary"
+                className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-sm hover:bg-secondary"
               >
-                <Columns3 className="h-4 w-4" /> Colunas
-                <span className="text-xs text-muted-foreground">
-                  {visiveisCols.length}/{colunas.length}
+                <Columns3 className="h-4 w-4" /> Escolher informações
+                <span className="text-[13px] text-muted-foreground">
+                  ({visiveisCols.length} de {colunas.length})
                 </span>
               </button>
               {seletor && (
                 <div className="absolute right-0 z-20 mt-2 max-h-[60vh] w-64 overflow-y-auto rounded-xl border border-border bg-card p-2 shadow-lg">
-                  <p className="px-2 pb-1 pt-1 text-xs font-medium text-muted-foreground">Mostrar na tabela</p>
+                  <p className="px-2 pb-1 pt-1 text-[13px] font-medium text-muted-foreground">Mostrar</p>
                   {colunas.map((c) => (
-                    <label key={c.chave} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-secondary">
+                    <label key={c.chave} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-secondary">
                       <input
                         type="checkbox"
                         checked={!!mostrar[c.chave]}
@@ -292,7 +307,7 @@ export function Tabela({
                       {c.titulo}
                     </label>
                   ))}
-                  <div className="mt-1 flex justify-between border-t border-border px-2 pt-2 text-xs">
+                  <div className="mt-1 flex justify-between border-t border-border px-2 pt-2 text-[13px]">
                     <button type="button" className="text-primary hover:underline" onClick={() => setMostrar(Object.fromEntries(colunas.map((c) => [c.chave, true])))}>
                       todas
                     </button>
@@ -307,46 +322,65 @@ export function Tabela({
               type="button"
               onClick={exportar}
               disabled={!visiveis.length}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-sm hover:bg-secondary disabled:opacity-40"
-              title="Baixa em CSV as linhas e colunas que estão na tela"
+              className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-sm hover:bg-secondary disabled:opacity-40"
+              title="Baixa para o Excel o que está na tela"
             >
-              <Download className="h-4 w-4" /> Exportar CSV
+              <Download className="h-4 w-4" /> Baixar planilha
             </button>
           </div>
         </div>
         <p className="mt-3 text-sm text-muted-foreground">
-          Mostrando <strong className="text-foreground">{numero(visiveis.length)}</strong> de {numero(linhas.length)}{" "}
-          {linhas.length === 1 ? unidade[0] : unidade[1]}
-          {temFiltro ? " (com filtro)" : ""}.
+          {temFiltro ? (
+            <>
+              <strong className="text-foreground">{numero(visiveis.length)}</strong> de {numero(linhas.length)}{" "}
+              {linhas.length === 1 ? unidade[0] : unidade[1]}, com o filtro ligado
+            </>
+          ) : (
+            <>
+              <strong className="text-foreground">{numero(linhas.length)}</strong> {linhas.length === 1 ? unidade[0] : unidade[1]}
+            </>
+          )}
         </p>
       </div>
 
-      {/* no celular: um cartão por linha, com as colunas visíveis como «rótulo: valor» */}
-      <ul className="space-y-3 md:hidden">
+      {/* no celular: cartão CURTO por linha — a cidade, o valor, as etiquetas e uma linha miúda; 30 por vez */}
+      <ul className="space-y-2 md:hidden">
         {visiveis.length === 0 && (
           <li className="rounded-xl border border-border bg-card px-4 py-10 text-center text-muted-foreground">
-            {linhas.length ? "Nada com estes filtros. Tente limpar a busca." : "Ainda não há nada aqui."}
+            {linhas.length ? "Nenhum resultado com esse filtro. Toque em «limpar filtros»." : "Ainda não há informações aqui."}
           </li>
         )}
-        {visiveis.slice(0, limite).map((l, i) => {
+        {visiveis.slice(0, limiteCel).map((l, i) => {
           const k = chaveDaLinha(l, i);
-          const [primeira, ...resto] = visiveisCols;
+          const primeira = colunas[0];
+          const marcadas = colunas.filter((c) => c.celular);
+          const usar = marcadas.length ? marcadas : visiveisCols.slice(1, 4).map((c) => ({ ...c, celular: "texto" as const }));
+          const val = usar.find((c) => c.celular === "valor");
+          const etiquetas = usar.filter((c) => c.celular === "etiqueta");
+          const textos = usar.filter((c) => c.celular === "texto");
+          const cel = (c: Coluna) => (c.render ? c.render(l) : texto(l[c.chave]));
           const estaAberta = aberta === k;
           return (
             <li
               key={k}
-              className={cn("rounded-xl border border-border bg-card p-4 shadow-sm", (aoClicar || detalhe) && "cursor-pointer active:bg-secondary/60")}
+              className={cn("rounded-xl border border-border bg-card px-4 py-3 shadow-sm", (aoClicar || detalhe) && "cursor-pointer active:bg-secondary/60")}
               onClick={aoClicar ? () => aoClicar(l) : detalhe ? () => setAberta(estaAberta ? null : k) : undefined}
             >
-              {primeira && <div className="text-base">{primeira.render ? primeira.render(l) : texto(l[primeira.chave])}</div>}
-              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
-                {resto.map((c) => (
-                  <div key={c.chave} className="min-w-0">
-                    <dt className="text-xs text-muted-foreground">{c.titulo}</dt>
-                    <dd className={cn("break-words", c.direita && "tabular-nums")}>{c.render ? c.render(l) : texto(l[c.chave])}</dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 text-[15px] leading-snug">{primeira && cel(primeira)}</div>
+                {val && <div className="shrink-0 whitespace-nowrap text-lg font-semibold tabular-nums text-primary-dark">{val.soma === "reais" ? reaisCurto(l[val.chave]) : cel(val)}</div>}
+              </div>
+              {etiquetas.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{etiquetas.map((c) => <span key={c.chave}>{cel(c)}</span>)}</div>}
+              {textos.length > 0 && (
+                <p className="mt-1.5 text-[13px] text-muted-foreground">
+                  {textos.map((c, j) => (
+                    <span key={c.chave}>
+                      {j > 0 && " · "}
+                      {cel(c)}
+                    </span>
+                  ))}
+                </p>
+              )}
               {detalhe && estaAberta && (
                 <div className="mt-4 border-t border-border pt-4" onClick={(e) => e.stopPropagation()}>
                   {detalhe(l)}
@@ -355,29 +389,27 @@ export function Tabela({
             </li>
           );
         })}
-        {visiveis.length > 0 && visiveisCols.some((c) => c.soma) && (
-          <li className="rounded-xl border-2 border-border bg-secondary/50 p-4 text-sm">
-            <p className="font-semibold">
-              Total · {numero(visiveis.length)} {visiveis.length === 1 ? unidade[0] : unidade[1]}
-            </p>
-            <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2">
+        {visiveis.length > limiteCel && (
+          <li>
+            <button
+              type="button"
+              onClick={() => setLimiteCel((x) => x + PASSO_CELULAR)}
+              className="min-h-11 w-full rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium text-primary active:bg-secondary"
+            >
+              Mostrar mais {Math.min(PASSO_CELULAR, visiveis.length - limiteCel)} (faltam {numero(visiveis.length - limiteCel)})
+            </button>
+          </li>
+        )}
+        {visiveis.length > 0 && visiveisCols.some((c) => c.soma === "reais") && (
+          <li className="rounded-xl border-2 border-border bg-secondary/50 px-4 py-3 text-sm">
+            <p className="font-semibold">{rotuloRodape(visiveis)}</p>
+            <p className="mt-1 text-muted-foreground">
               {visiveisCols
-                .filter((c) => c.soma)
-                .map((c) => (
-                  <div key={c.chave}>
-                    <dt className="text-xs text-muted-foreground">{c.titulo}</dt>
-                    <dd className="font-semibold tabular-nums">
-                      {c.soma === "reais"
-                        ? reais(visiveis.reduce((a, l) => a + (Number(l[c.chave]) || 0), 0))
-                        : c.soma === "numero"
-                          ? numero(visiveis.reduce((a, l) => a + (Number(l[c.chave]) || 0), 0))
-                          : typeof c.soma === "function"
-                            ? c.soma(visiveis)
-                            : null}
-                    </dd>
-                  </div>
-                ))}
-            </dl>
+                .filter((c) => c.soma === "reais")
+                .slice(0, 2)
+                .map((c) => `${c.titulo}: ${reais(visiveis.reduce((a, l) => a + (Number(l[c.chave]) || 0), 0))}`)
+                .join(" · ")}
+            </p>
           </li>
         )}
       </ul>
@@ -388,7 +420,7 @@ export function Tabela({
             <tr>
               {detalhe && <th className="w-8 px-2 py-3" aria-label="Abrir detalhes" />}
               {visiveisCols.map((c) => (
-                <th key={c.chave} className={cn("whitespace-nowrap px-4 py-3 text-xs font-semibold", c.direita && "text-right")}>
+                <th key={c.chave} className={cn("whitespace-nowrap px-4 py-3 text-[13px] font-semibold", c.direita && "text-right")}>
                   <button
                     type="button"
                     onClick={() => clicarTitulo(c)}
@@ -408,7 +440,7 @@ export function Tabela({
             {visiveis.length === 0 && (
               <tr>
                 <td colSpan={nCols} className="px-4 py-12 text-center text-muted-foreground">
-                  {linhas.length ? "Nada com estes filtros. Tente limpar a busca." : "Ainda não há nada aqui."}
+                  {linhas.length ? "Nenhum resultado com esse filtro. Toque em «limpar filtros»." : "Ainda não há informações aqui."}
                 </td>
               </tr>
             )}
@@ -471,7 +503,7 @@ export function Tabela({
                         : typeof c.soma === "function"
                           ? c.soma(visiveis)
                           : idx === 0
-                            ? `Total · ${numero(visiveis.length)} ${visiveis.length === 1 ? unidade[0] : unidade[1]}`
+                            ? rotuloRodape(visiveis)
                             : null}
                   </td>
                 ))}
@@ -484,9 +516,24 @@ export function Tabela({
         <button
           type="button"
           onClick={() => setLimite((x) => x + PASSO)}
-          className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-primary hover:bg-secondary"
+          className="hidden min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-primary hover:bg-secondary md:inline-block"
         >
           Mostrar mais {Math.min(PASSO, visiveis.length - limite)} (faltam {numero(visiveis.length - limite)})
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Descrição do topo: 2 linhas e «mais» (no celular a explicação não empurra a tela para baixo). */
+function Descricao({ children }: { children: ReactNode }) {
+  const [aberta, setAberta] = useState(false);
+  return (
+    <div className="max-w-3xl pt-1 text-[15px] leading-relaxed text-muted-foreground">
+      <div className={cn(!aberta && "line-clamp-2 sm:line-clamp-none")}>{children}</div>
+      {!aberta && (
+        <button type="button" onClick={() => setAberta(true)} className="min-h-11 text-sm font-medium text-primary sm:hidden">
+          mais
         </button>
       )}
     </div>
@@ -503,6 +550,7 @@ export function Pagina({
   vazio,
   textoVazio,
   onRecarregar,
+  lidoEm,
   acoes,
   children,
 }: {
@@ -512,37 +560,43 @@ export function Pagina({
   carregando?: boolean;
   erro?: string | null;
   vazio?: boolean;
-  textoVazio?: string;
+  textoVazio?: ReactNode;
   onRecarregar?: () => void;
+  /** a hora em que os dados foram lidos (aparece ao lado do Atualizar) */
+  lidoEm?: Date;
   acoes?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <section className="mx-auto max-w-7xl space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 space-y-2">
+    <section className="mx-auto max-w-7xl space-y-5 sm:space-y-6">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 space-y-2">
           {sobretitulo && <div className="text-sm font-medium text-primary">{sobretitulo}</div>}
           <h1 className="font-display text-2xl font-semibold text-primary-dark sm:text-3xl">{titulo}</h1>
           <div className="rule-gold" />
-          {descricao && <div className="max-w-3xl pt-1 text-[15px] leading-relaxed text-muted-foreground">{descricao}</div>}
+          {descricao && <Descricao>{descricao}</Descricao>}
         </div>
         <div className="flex items-center gap-2">
           {acoes}
           {onRecarregar && (
-            <button
-              type="button"
-              onClick={onRecarregar}
-              disabled={carregando}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm hover:bg-secondary disabled:opacity-50"
-              title="Ler o banco de novo"
-            >
-              <RefreshCw className={cn("h-4 w-4", carregando && "animate-spin")} /> Atualizar
-            </button>
+            <div className="flex items-center gap-2">
+              {lidoEm && !carregando && <span className="text-[13px] text-muted-foreground">{lidoAs(lidoEm)}</span>}
+              <button
+                type="button"
+                onClick={onRecarregar}
+                disabled={carregando}
+                className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm hover:bg-secondary disabled:opacity-50"
+                title="Buscar os números mais recentes"
+                aria-label="Atualizar: buscar os números mais recentes"
+              >
+                <RefreshCw className={cn("h-4 w-4", carregando && "animate-spin")} /> <span className="hidden sm:inline">Atualizar</span>
+              </button>
+            </div>
           )}
         </div>
       </header>
       {carregando ? (
-        <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-8 text-[15px] text-muted-foreground">
+        <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-6 text-[15px] text-muted-foreground">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           Buscando as informações… leva só alguns segundos.
         </div>
@@ -551,14 +605,14 @@ export function Pagina({
           <p className="font-semibold">Não consegui buscar as informações agora.</p>
           <p className="mt-1">{erro}</p>
           {onRecarregar && (
-            <button type="button" onClick={onRecarregar} className="mt-3 font-medium underline underline-offset-2">
+            <button type="button" onClick={onRecarregar} className="mt-3 min-h-11 font-medium underline underline-offset-2">
               Tentar de novo
             </button>
           )}
         </div>
       ) : vazio ? (
-        <div className="rounded-xl border border-dashed border-border bg-card p-8 text-[15px] text-muted-foreground">
-          {textoVazio ?? "Ainda não há nada aqui: esta parte do banco ainda não recebeu a primeira carga."}
+        <div className="rounded-xl border border-dashed border-border bg-card p-6 text-[15px] text-muted-foreground">
+          {textoVazio ?? "Ainda não há informações aqui."}
         </div>
       ) : (
         children

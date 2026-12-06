@@ -16,71 +16,115 @@ export type FuncaoAdmin =
   | "admin_concorrentes"
   | "admin_funil"
   | "admin_consorcios"
-  | "admin_decisores";
+  | "admin_decisores"
+  // CRM único (migração 20261206000100 da unidade): podem ainda não existir no banco
+  | "admin_crm_alvos"
+  | "admin_proximos"
+  | "admin_linha_do_tempo"
+  | "admin_registrar_contato"
+  | "admin_criar_alvo";
 
-// guarda o que já veio nesta visita, para trocar de menu sem buscar de novo
-const memoria = new Map<FuncaoAdmin, unknown>();
+type Args = Record<string, unknown> | undefined;
 
-export function limparMemoria() {
-  memoria.clear();
+// guarda o que já veio nesta visita (e a hora da leitura), para trocar de menu sem buscar de novo
+const memoria = new Map<string, { dados: unknown; em: Date }>();
+const chaveDe = (f: FuncaoAdmin, a?: Args) => (a ? `${f}:${JSON.stringify(a)}` : f);
+
+export function limparMemoria(prefixo?: string) {
+  if (!prefixo) return memoria.clear();
+  for (const k of [...memoria.keys()]) if (k.startsWith(prefixo)) memoria.delete(k);
 }
 
+/** Esquece o que veio do CRM (depois de registrar um contato, por exemplo). */
+export function esquecerCrm() {
+  for (const f of ["admin_crm_alvos", "admin_proximos", "admin_linha_do_tempo"]) limparMemoria(f);
+}
+
+/** A função ainda não existe no banco (a mudança do banco ainda não foi aplicada). */
+export function ehFuncaoAusente(e: unknown): boolean {
+  const msg = (e as { message?: string })?.message ?? String(e);
+  const code = (e as { code?: string })?.code ?? "";
+  return code === "PGRST202" || code === "42883" || /function .* does not exist|Could not find the function/i.test(msg);
+}
+
+export const TEXTO_PREPARANDO = "Esta parte do painel ainda está sendo preparada.";
+
+/** Mensagem de gente para qualquer erro: nunca o texto cru (em inglês) do servidor. */
 export function mensagemDeErro(e: unknown): string {
   const msg = (e as { message?: string })?.message ?? String(e);
-  if (/sem permiss/i.test(msg)) return "Este e-mail não está autorizado a ver esta área.";
-  if (/permission denied/i.test(msg)) return "Sessão sem permissão. Saia e entre de novo pelo link do e-mail.";
-  if (/Failed to fetch|NetworkError/i.test(msg)) return "Sem conexão com o banco. Confira a internet e tente de novo.";
-  if (/function .* does not exist|Could not find the function/i.test(msg))
-    return "A função de leitura ainda não existe no banco (a mudança do banco ainda não foi aplicada).";
-  return msg;
+  if (/sem permiss/i.test(msg)) return "Este e-mail não tem acesso ao painel.";
+  if (/permission denied|JWT|token/i.test(msg)) return "Seu acesso venceu. Saia e entre de novo pelo link do e-mail.";
+  if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return "Não consegui buscar os dados. Confira a internet e toque em «Tentar de novo».";
+  if (ehFuncaoAusente(e)) return TEXTO_PREPARANDO;
+  if (/etapa inválida/i.test(msg)) return "Essa etapa não existe. Escolha uma da lista.";
+  if (/canal inválido/i.test(msg)) return "Escolha como foi o contato (ligação, WhatsApp…).";
+  if (/contato vazio/i.test(msg)) return "Escreva o que aconteceu ou escolha um resultado.";
+  if (/alvo não encontrado/i.test(msg)) return "Não encontrei esta cidade no CRM. Toque em Atualizar e tente de novo.";
+  if (/nome vazio/i.test(msg)) return "Escreva o nome da prefeitura.";
+  if (/estado inválido/i.test(msg)) return "O estado tem de ser a sigla, por exemplo SP.";
+  return "Algo deu errado ao buscar os dados. Tente de novo em instantes.";
 }
 
-export async function chamar<T>(funcao: FuncaoAdmin): Promise<T> {
-  const { data, error } = await sbaDados.rpc(funcao);
+export async function chamar<T>(funcao: FuncaoAdmin, args?: Args): Promise<T> {
+  const { data, error } = await sbaDados.rpc(funcao, args);
   if (error) throw error;
   return data as T;
 }
 
-export function useDados<T>(funcao: FuncaoAdmin) {
-  const [dados, setDados] = useState<T | undefined>(memoria.get(funcao) as T | undefined);
+export function useDados<T>(funcao: FuncaoAdmin, args?: Args) {
+  const k = chaveDe(funcao, args);
+  const [dados, setDados] = useState<T | undefined>(memoria.get(k)?.dados as T | undefined);
+  const [lidoEm, setLidoEm] = useState<Date | undefined>(memoria.get(k)?.em);
   const [erro, setErro] = useState<string | null>(null);
-  const [carregando, setCarregando] = useState(!memoria.has(funcao));
+  const [ausente, setAusente] = useState(false);
+  const [carregando, setCarregando] = useState(!memoria.has(k));
 
   const carregar = useCallback(
     async (forcar = false) => {
-      if (!forcar && memoria.has(funcao)) {
-        setDados(memoria.get(funcao) as T);
+      const m = memoria.get(k);
+      if (!forcar && m) {
+        setDados(m.dados as T);
+        setLidoEm(m.em);
         setCarregando(false);
         return;
       }
       setCarregando(true);
       setErro(null);
       try {
-        const d = await chamar<T>(funcao);
-        memoria.set(funcao, d);
+        const d = await chamar<T>(funcao, args);
+        const em = new Date();
+        memoria.set(k, { dados: d, em });
         setDados(d);
+        setLidoEm(em);
+        setAusente(false);
       } catch (e) {
+        setAusente(ehFuncaoAusente(e));
         setErro(mensagemDeErro(e));
       } finally {
         setCarregando(false);
       }
     },
-    [funcao],
+    [k], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   useEffect(() => {
     void carregar();
   }, [carregar]);
 
-  return { dados, erro, carregando, recarregar: () => carregar(true) };
+  return { dados, erro, ausente, carregando, lidoEm, recarregar: () => carregar(true) };
 }
 
 /** Lê várias funções de uma vez (a página da cidade, a visão geral). Cada uma é conferida no banco. */
 export function useVarios<T extends Partial<Record<FuncaoAdmin, unknown>>>(funcoes: FuncaoAdmin[]) {
   const chave = funcoes.join(",");
   const tudoNaMemoria = () => funcoes.every((f) => memoria.has(f));
-  const daMemoria = () => Object.fromEntries(funcoes.map((f) => [f, memoria.get(f)])) as T;
+  const daMemoria = () => Object.fromEntries(funcoes.map((f) => [f, memoria.get(f)?.dados])) as T;
+  const maisAntiga = () => {
+    const ts = funcoes.map((f) => memoria.get(f)?.em?.getTime()).filter((x): x is number => !!x);
+    return ts.length ? new Date(Math.min(...ts)) : undefined;
+  };
   const [dados, setDados] = useState<T | undefined>(tudoNaMemoria() ? daMemoria() : undefined);
+  const [lidoEm, setLidoEm] = useState<Date | undefined>(tudoNaMemoria() ? maisAntiga() : undefined);
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(!tudoNaMemoria());
 
@@ -88,6 +132,7 @@ export function useVarios<T extends Partial<Record<FuncaoAdmin, unknown>>>(funco
     async (forcar = false) => {
       if (!forcar && tudoNaMemoria()) {
         setDados(daMemoria());
+        setLidoEm(maisAntiga());
         setCarregando(false);
         return;
       }
@@ -96,10 +141,11 @@ export function useVarios<T extends Partial<Record<FuncaoAdmin, unknown>>>(funco
       try {
         await Promise.all(
           funcoes.map(async (f) => {
-            if (forcar || !memoria.has(f)) memoria.set(f, await chamar(f));
+            if (forcar || !memoria.has(f)) memoria.set(f, { dados: await chamar(f), em: new Date() });
           }),
         );
         setDados(daMemoria());
+        setLidoEm(maisAntiga());
       } catch (e) {
         setErro(mensagemDeErro(e));
       } finally {
@@ -113,7 +159,15 @@ export function useVarios<T extends Partial<Record<FuncaoAdmin, unknown>>>(funco
     void carregar();
   }, [carregar]);
 
-  return { dados, erro, carregando, recarregar: () => carregar(true) };
+  return { dados, erro, carregando, lidoEm, recarregar: () => carregar(true) };
+}
+
+/** «Lido às 14:32» (ou «Lido ontem às…» se a leitura é de outro dia). */
+export function lidoAs(d?: Date): string {
+  if (!d) return "";
+  const h = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const hoje = new Date();
+  return d.toDateString() === hoje.toDateString() ? `Lido às ${h}` : `Lido em ${d.toLocaleDateString("pt-BR")} às ${h}`;
 }
 
 // ── formatação ───────────────────────────────────────────────────────────────
@@ -153,6 +207,7 @@ export function dataOrdem(v: unknown): number | null {
 export function reaisCurto(v: unknown): string {
   const n = Number(v);
   if (!Number.isFinite(n)) return "—";
+  if (n === 0) return "sem valor";
   const f = (x: number, suf: string) => `R$ ${x.toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: x < 10 ? 1 : 0 })} ${suf}`;
   if (Math.abs(n) >= 1e9) return f(n / 1e9, "bi");
   if (Math.abs(n) >= 1e6) return f(n / 1e6, "mi");
@@ -235,7 +290,7 @@ export async function baixarPeca(storagePath: string, nomeArquivo: string) {
   const { data: d, error } = await sbaDados.storage
     .from(BALDE_PECAS)
     .createSignedUrl(objeto, 300, { download: nomeArquivo });
-  if (error || !d?.signedUrl) throw error ?? new Error("o banco não devolveu o link");
+  if (error || !d?.signedUrl) throw error ?? new Error("sem link");
   // o link assinado responde como anexo (download=nome): baixa sem sair da página e sem
   // depender de janela nova (que o navegador bloqueia depois de uma espera de rede)
   const a = document.createElement("a");
