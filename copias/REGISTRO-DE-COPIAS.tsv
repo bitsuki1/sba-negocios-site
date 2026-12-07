@@ -3,3 +3,5 @@
 2026-11-30	restauro	supabase:lbjudeifksyeqminwlto/public.sba_leads	2	ok	postgres-descartavel
 2026-12-03	copia	supabase:lbjudeifksyeqminwlto/public.sba_leads	2	ok	servidor-brasil:copias-bancos
 2026-12-03	restauro	supabase:lbjudeifksyeqminwlto/public.sba_leads	2	ok	postgres-descartavel
+2026-12-07	copia	supabase:lbjudeifksyeqminwlto/public.sba_leads	3	ok	servidor-brasil:copias-bancos
+2026-12-07	restauro	supabase:lbjudeifksyeqminwlto/public.sba_leads	3	ok	postgres-descartavel
