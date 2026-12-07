@@ -1,3 +1,5 @@
+STATUS: APLICADA (2026-12-07, governança da SBA — medido: 5 dos 6 já tinham saído de docs/; o INCIDENTE-2026-08-17 fica de propósito, porque o CLAUDE.md e o USO.md do site o citam como prova do domínio)
+
 # 📤 SBA Negócios (unidade) → instância do site `sba-negocios-site` · retirar 6 arquivos internos do repositório público
 
 > **De:** orquestrador da SBA Negócios (Tema 1130) · **2026-09-07** · canal D201 (unidade ↔ auxiliar por depósito; a unidade não escreve no
