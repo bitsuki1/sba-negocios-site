@@ -202,8 +202,13 @@ function Moldura({ email, onSair, children }: { email: string; onSair: () => voi
   const [aberto, setAberto] = useState(false);
   const [fechados, setFechados] = useState<Record<string, boolean>>({});
   const { pathname } = useLocation();
-  useEffect(() => setAberto(false), [pathname]);
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  // Chaves: o efeito não pode devolver nada (devolver um valor quebra a troca de página — 07/12).
+  useEffect(() => {
+    setAberto(false);
+  }, [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   const menu = (
     <nav className="space-y-4 text-[15px]" aria-label="Menu do painel">
