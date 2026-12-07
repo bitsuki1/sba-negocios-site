@@ -7,7 +7,7 @@
 > - 06/12 · **painel v3** (`0244831`): Hoje, Vendas/CRM único que grava contato, menu por produto (Tema 1130 · Resíduos & Energia com a aba HomeBiogás · Estabilizador de Solo), textos de gente, uma conta só para os números (`src/admin/contas.ts`; o grupo «SBA (sem parceiro externo)» espera a P61 da unidade).
 > - 07/12 · **conserto dos cliques** (`6f0aed7`, publicado em `632c46c`): o efeito do menu devolvia valor e derrubava a tela a cada troca de página. Os testes antigos abriam cada página pelo endereço e nunca clicavam — vacina `V-TESTE-SEM-CLIQUE` (C-T-399 da unidade): tela navegável se prova clicando.
 > **Governança deste repo em 07/12 (ramo `claude/registro-auditoria-2026-12-07`):** T-003 e T-002 ao rastro do `TAREFAS-DO-DONO.md`; mapa v11 (nada do dono hoje; P2 do Search Console segue «quando você disser»; M12 = abas na página da cidade); linha nova no `REGISTRO-DE-INSTANCIAS.md`.
-> **Estado:** PRONTA PARA ENCERRAR — espera a palavra do dono. A página do mapa deste site (`b68922ed…`) **não** foi republicada nesta passada.
+> **Estado:** FECHADA 2026-12-07 pela palavra do dono («…se encerre e se arquive»). A página do mapa deste site (`b68922ed…`) **não** foi republicada nesta passada.
 > _O delta abaixo, de 25→26/08, segue valendo como história._
 
 > **Para quem abrir este repo depois de mim.** Isto é **delta**, não resumo: só o que mudou e o que você precisa saber para não repetir trabalho nem acreditar em dado velho.
