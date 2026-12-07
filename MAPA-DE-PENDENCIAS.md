@@ -2,31 +2,19 @@
 > **🌐 Sua página:** https://claude.ai/code/artifact/b68922ed-318d-4a98-a5f3-e198e944d614 · **Este mapa no GitHub (o que vale):** https://github.com/bitsuki1/sba-negocios-site/blob/main/MAPA-DE-PENDENCIAS.md — republicada no MESMO endereço a cada mudança (**dois gestos**: ler por ele antes, publicar passando ele).
 > **👤 Conta que publica esta página:** `contato@bitsuki.com.br` — medido em 2026-09-17: a página está na lista desta conta. Página do Claude é **privada por conta**: só quem publicou consegue atualizar, e de outra conta ela nem aparece na lista. **Se você abriu noutra conta, NÃO republique** — republicar cria um SEGUNDO endereço, que o dono não acompanha e ninguém mantém; corrija esta linha com a sua conta e publique dali. Ordem do dono, 16/09: *"cada casa, a sua conta"*.
 > _⚰️ **2026-09-14 — o endereço anterior (`8bf55b35-ffa5-4c03-9257-67c3fa94f09d`) sumiu.** Não foi renome: a conta tem 42 páginas publicadas e ele não está entre elas. Foi conferido um a um; o mesmo aconteceu com as páginas de outras nove casas no mesmo dia. O conteúdo nunca esteve em risco — a fonte é o `MAPA-DE-PENDENCIAS.md` no git, e a página é a foto dele._
-> **Atualizado: 2026-09-14 (v10 — regras de boot em dia, varredor de segredos atualizado, a pista de 'próxima instância' aposentada — os 3 combinados voltaram como pendência minha)**
+> **Atualizado: 2026-12-07 (v11 — senha do guia feita e Congonhas encerrada em 05/12; área administrativa e painel v3 no ar; falta só as abas na página da cidade do painel)**
 >
-> Desde 26/08 o site não mudou — o que andou foi governança (porta de segredos, permissões pré-liberadas, este molde). Tudo o que você decidiu em 26/08 está no ar e saiu daqui. Sobram três coisas suas: guardar a senha do guia (1 minuto), o Search Console quando você disser, e um insumo opcional.
+> **Desde 05/12 o site mudou, pela governança da SBA (montada junto com a unidade por sua palavra de 05/12):** página de Resíduos só com «Minas Gerais» e Ouro Preto · formulário testado e a regra antiga de gravação direta fechada · senha nova do Guia de Etapas · a **área administrativa** `sbanegocios.com.br/admin` (só você entra) e o **painel v3** (Hoje, Vendas/CRM único, menu por produto com HomeBiogás e Estabilizador de Solo, `0244831`, 06/12) · o conserto dos cliques do painel (`632c46c`, 07/12). Hoje não há nada seu; o Search Console segue esperando você dizer.
 > **Como responder:** cite o código (*"resolve o P2"*) ou clique na caixa quando eu trouxer. 🔒 = você faz · ⚙️ = eu faço, é só para você ver.
 > **Régua desta casa (sua ordem, 26/08):** aqui só o que é 100% do site — código, SEO, conteúdo, publicação. Comercial e negócio moram na unidade `sba-unidades-de-negocios`; o que trava outras casas sobe ao mapa do escritório.
 
 ---
 
-# 🔒 SEUS — 1 minuto hoje (P1) · 1 quando você disser (P2) · 1 opcional (P3)
+# 🔒 SEUS — nada hoje · 1 quando você disser (P2)
+
+> **Saíram em 05/12:** a **P1** (guardar a senha do guia) — você criou a senha nova e guardou no seu gerenciador; e a **P3** (foto ou notícia de Congonhas do Campo) — a cidade saiu da página. Rastro em [TAREFAS-DO-DONO.md](https://github.com/bitsuki1/sba-negocios-site/blob/main/TAREFAS-DO-DONO.md) (T-003 e T-002).
 
 > Você respondeu os 8 itens de 26/08; sete saíram no mesmo dia. Nada novo entrou desde então. Quando eu precisar de você, aparece em **caixa de clique** na tela, nunca em parágrafo no fim de um texto.
-
-## P1 · 🟥 Guardar a senha nova do guia de parceiros no seu gerenciador (T-003)
-> **Levado a você:** não consta nesta casa — o escritório conferiu em 04/10 e não abriu caixa (a decisão D238, sem caixa obrigatória); a casa confirma na próxima resposta.
-Em 26/08 eu redefini a senha do `/guia-etapas` — a antiga estava perdida para todo mundo, porque o site guarda só uma versão embaralhada dela, de mão única — e a nova foi passada a você no chat. Se ela ficar só na conversa, some com a conversa: foi exatamente assim que a anterior se perdeu.
-
-> **Sem link para a senha:** ela foi entregue na conversa de 26/08 (a que executou suas 8 decisões), e conversa não tem endereço fixo. Os passos abaixo dizem o nome exato do que você vê na tela.
-
-1. **Abrir o cofre** → app do Bitwarden no celular, ou https://vault.bitwarden.com/#/vault no navegador (a lista dos seus itens)
-2. **Criar um item novo** → botão **Novo item** → tipo **Login** → nome `SBA site — senha do guia de parceiros` → cole a senha no campo **Senha** → **Salvar** *(⚠️ não a guarde em documento, no git nem no chat — só no cofre)*
-3. **Conferir que abre** → https://sbanegocios.com.br/guia-etapas → digite a senha → a página do guia aparece
-4. **Se não achar mais a conversa de 26/08** → me diga *"gera a senha de novo"* e eu redefino outra na hora (ninguém perde acesso: no site mora só a versão embaralhada)
-
-**Pronto quando:** o item aparece na sua lista do Bitwarden e o `/guia-etapas` abre com a senha guardada lá. Me diga *"guardei"* e eu fecho a T-003.
-**Rec.:** hoje. Leva 1 minuto, e cada dia sem guardar é um dia a mais de risco de repetirmos esta conversa.
 
 ## P2 · 🟡 Ligar o Google Search Console — quando você disser (era o item 2 de 26/08: *"faremos depois"*)
 > **Levado a você:** não consta nesta casa — o escritório conferiu em 04/10 e não abriu caixa (a decisão D238, sem caixa obrigatória); a casa confirma na próxima resposta.
@@ -40,19 +28,6 @@ Em 26/08 eu redefini a senha do `/guia-etapas` — a antiga estava perdida para 
 
 **Pronto quando:** a propriedade aparece como verificada (sem aviso vermelho) e o sitemap mostra **Sucesso**. Me avise — duas semanas depois eu leio e digo o que está funcionando (é o N3).
 **Rec.:** quando você disser — mas quanto antes melhor, porque o relógio dos dados só começa a contar depois de verificado.
-
-## P3 · 🟢 Foto ou notícia do projeto de Congonhas do Campo — opcional (T-002)
-> **Levado a você:** não consta nesta casa — o escritório conferiu em 04/10 e não abriu caixa (a decisão D238, sem caixa obrigatória); a casa confirma na próxima resposta.
-A página de resíduos mostra o projeto-farol do parceiro CSTR em Congonhas do Campo (MG). Ela funciona sem isso e já está no ar; fica mais forte com uma prova de fora.
-
-> **Sem link:** os dois insumos estão com você ou com o parceiro, não numa tela.
-
-1. **Se tiver foto ou imagem do canteiro** (JPG ou PNG, pelo menos 1200×800, do parceiro CSTR) → me mande na conversa
-2. **Se souber de notícia sobre o projeto** (portal da prefeitura, jornal local, G1…) → me mande o endereço
-3. **Se não tiver nenhum dos dois** → me diga *"seguir sem"* e eu fecho a T-002
-
-**Pronto quando:** https://sbanegocios.com.br/residuos mostra a foto e o link — ou você disse *"seguir sem"*.
-**Rec.:** *"seguir sem"*, se não estiver à mão. Nada trava por causa disso.
 
 ---
 
@@ -70,7 +45,8 @@ A página de resíduos mostra o projeto-farol do parceiro CSTR em Congonhas do C
 | M8 | **Ligar ao site o Perfil de Empresa no Google e o link de volta do parceiro CSTR** — as 2 cartas chegaram ao comercial da SBA em 26/08 (entregues pelo escritório); ele ainda não devolveu os endereços. Faço assim que a devolução chegar pela caixa da unidade. _(estava fora da fila, esperando um gatilho; a pista que o guardava foi aposentada — volta como pendência)_ | ⏳ aguarda a devolução |
 | M9 | **Reler os números do painel da Vercel** (visitas · páginas vistas · rejeição) e comparar com os **15 · 22 · 87%** de 26/08 — para saber se as correções seguraram quem chega. A partir de **26/09** (30 dias depois das correções); peço o print ou leio pela ferramenta da Vercel, se ela mostrar. _(estava fora da fila, esperando um gatilho; a pista que o guardava foi aposentada — volta como pendência)_ | ⏳ a partir de 26/09 |
 | M10 | **Ler o Search Console e dizer por qual busca cada visita chegou** — o veredito do trabalho de SEO. Duas semanas depois de você fazer o **P2**. _(estava fora da fila, esperando um gatilho; a pista que o guardava foi aposentada — volta como pendência)_ | ⏳ aguarda o P2 |
-| M11 | **Conferir se 3 publicações ficaram travadas em silêncio na Vercel** — o `CLAUDE.md` §2b avisa que a Vercel recusa publicar commit cujo e-mail o GitHub não reconhece, e ela marca `Blocked` sem derrubar o site (fica servindo o anterior). Medi o histórico em 14/09: **3 commits do escritório entraram com `noreply@anthropic.com`**. Não medi a Vercel — só o git. Se ficaram travados, o que está no ar é mais antigo que a `main`. Conferir na aba Deployments e, se for o caso, refazer a publicação com o e-mail certo | ⏳ 14/09 |
+| M12 | **Área administrativa · página de uma cidade com abas** — hoje as partes da página da cidade abrem e fecham uma a uma; a revisão de 06/12 pedia **abas**. Na unidade é o ⚙️ 74 do mapa; a diferença de 1 cidade no funil é o ⚙️ 69 de lá | ⏳ por fazer |
+| M11 | **Conferir se 3 publicações ficaram travadas em silêncio na Vercel** — o `CLAUDE.md` §2b avisa que a Vercel recusa publicar gravação no histórico (commit) cujo e-mail o GitHub não reconhece, e ela marca `Blocked` sem derrubar o site (fica servindo o anterior). Medi o histórico em 14/09: **3 commits do escritório entraram com `noreply@anthropic.com`**. Não medi a Vercel — só o git. Se ficaram travados, o que está no ar é mais antigo que a `main`. Conferir na aba Deployments e, se for o caso, refazer a publicação com o e-mail certo | ⏳ 14/09 |
 
 ---
 
