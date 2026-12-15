@@ -1,3 +1,5 @@
+STATUS: APLICADA — 2026-12-15, pela governança da SBA (A.2). Nada a aplicar: é registro; o desenho está em `docs/banco/2026-11-23-desenho-sba-leads.sql`.
+
 # Carta · Atlas, frente Ferramentas e Custos (F&C v8) → sba-negocios-site · 23/11/2026
 > Entrega por pedido de mudança, sem abrir instância (D404; combinado com o escritório em 23/11). Nada a aplicar: é registro. Não toca produto (`src/`, `supabase/`): fica em `docs/banco/`.
 
