@@ -1,3 +1,5 @@
+STATUS: APLICADA — 2026-12-15, pela governança da SBA (A.2), a pedido do Escritório (carta de 08/12 à unidade). Medido em 15/12: as 27 cartas marcadas para arquivar já estão em `caixa-de-entrada/processados/` (arquivadas pelo Escritório em 10/11, commit `895fe66`); das 2 que seguiam valendo, a declaração de segredo está aplicada (`supabase/functions/submit-lead/index.ts`, linhas 42 e 122; `scripts/gate-segredo-declarado.py` passa) e o alerta do e-mail de autor na Vercel é conferido a cada envio pelo `consolidar.sh` (CLAUDE.md §7).
+
 # Do Escritório — a fila desta casa consolidada: 29 cartas, 27 para arquivar, 2 que pedem ato
 > **De:** Escritório do MOU (sessão `016KoV3B`), 29/10/2026 · **Para:** quem abrir esta casa (a governança, onde houver).
 > **Origem:** ordem do dono de 29/10: *"leia cartas, consolide elas, leia as contribuições e prepare a governança"* (D348, D349 do escritório).
