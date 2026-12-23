@@ -9,9 +9,9 @@ Um repo AUXILIAR sabor **USO/FERRAMENTA** (hub, site, app) **NÃO se co-monta** 
 
 | Repo | Instância padrão monta… | NÃO monta |
 |---|---|---|
-| **Unidade de negócio** (`<unidade>-unidade-de-negocios`) | ela + `portfolio-automacoes` (D162) | os auxiliares dela |
-| **Auxiliar USO** (hub/site/app de uma unidade) | ele + `portfolio-automacoes` (D162) | a unidade dona |
-| **Escritório** (esta sessão-maestro) | ele sozinho; o resto lê como DADO | — |
+| **Unidade de negócio** (`<unidade>-unidade-de-negocios`) | ela + `portfolio-automacoes` + `portfolio-kit` (D162) | os auxiliares dela |
+| **Auxiliar USO** (hub/site/app de uma unidade) | ele + os mesmos dois | a unidade dona |
+| **Escritório** (esta sessão-maestro) | ele + os mesmos dois; o resto lê como DADO | — |
 
 ⚠️ **O escritório NÃO vem montado ao lado — medido em 2 casas** (CCEV-site 11/09, Keepee 20/09). Ele **chega por PR e pela caixa**: confira `ls -d ../*/` antes de confiar, e carta que manda `git -C ../escritorio-do-mou …` é inexecutável — devolva pela **caixa de saída da sua casa para o escritório**.
 
@@ -29,7 +29,7 @@ Um repo AUXILIAR sabor **USO/FERRAMENTA** (hub, site, app) **NÃO se co-monta** 
 - **Passadas de PONTE** (mover conteúdo unidade↔auxiliar) — instância CURTA do escritório co-monta os 2 e morre no fim. Exceção controlada, não padrão.
 
 ## O canal entre o par (unidade↔auxiliar)
-- **`caixa-de-saida/para-<auxiliar>/`** (na unidade) ↔ **`caixa-de-entrada/do-<auxiliar>/`** (no auxiliar) — depósito, nunca escrita cruzada. Medidos: a CCEV usa `para-site/` ↔ `do-ccev/`; o `avc-sampa-valley-site` usa `para-avc/` (⚰️ `para-hub/` não existe em casa nenhuma — A-666).
+- **`caixa-de-saida/para-<auxiliar>/`** (na unidade) ↔ **`caixa-de-entrada/do-<auxiliar>/`** (no auxiliar) — depósito, nunca escrita cruzada. Medidos: a CCEV usa `para-site/` ↔ `do-ccev/`; o `avc-sampa-valley-site` usa `para-avc/`; a Profinders usa `para-hub/` ↔ `do-hub/`.
 - Contexto da unidade para o auxiliar mora no **`USO.md`** do auxiliar (a unidade escreve no seu USO.md quando a relação muda; o auxiliar lê como dado).
 - O **escritório** é balcão único (D56) que despacha quando necessário.
 

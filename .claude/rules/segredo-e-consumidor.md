@@ -49,8 +49,8 @@ daquele arquivo**:
 # segredo: RESEND_API_KEY — envia o aviso de acesso ao acervo — casa: ccev     ← shell, Python, YAML
 // segredo: RESEND_API_KEY — envia o aviso de acesso ao acervo — casa: ccev    ← TypeScript, Deno, JS
 ```
-**A linha vai ACIMA da leitura, dentro de 6 linhas.** _(⚰️ 14/09: exigir só `#` tornava a regra
-incumprível em TypeScript, justo nas funções Deno onde moram as credenciais — A-680.)_
+**A linha vai ACIMA da leitura, dentro de 6 linhas.**
+<!-- _(⚰️ 14/09: exigir só `#` tornava a regra incumprível em TypeScript, justo nas funções Deno onde moram as credenciais — A-680.)_ -->
 Exigida em: `.github/workflows/*.yml` · `supabase/functions/**` · `tools/**` · `scripts/**` · `.env.example`.
 <!-- _(Precedente que morde: o `gate_runner_declarado.py` da caixa de ferramentas.)_ -->
 

@@ -38,11 +38,13 @@ P3 ── (só se caiu em "A CASA" e há risco de se perder) A casa tem mapa viv
 **A frase que resume:** *é do encanamento, ou é do trabalho de uma casa? Encanamento é meu aqui; trabalho é lá.*
 
 ## Desempates que já custaram erro (não reabrir)
-- **CLASSE × INSTÂNCIA.** *"Todo app precisa de espelho no git"* = escritório (a regra). *"Clicar Connect no app X"* = a casa. **O erro de 25/08 foi o escritório executar a instância em nome da classe.**
+- **CLASSE × INSTÂNCIA.** *"Todo app precisa de espelho no git"* = escritório (a regra). *"Clicar Connect no app X"* = a casa.
+<!-- (saiu do arranque em 23/12, M-376) O erro de 25/08 foi o escritório executar a instância em nome da classe. -->
 - **ACESSO.** O acesso de **uma** casa a **uma** ferramenta é **da casa**; a **existência, a titularidade e o pagamento** da conta são do escritório. _(D160 proíbe a casa de se eximir — não determina onde o item mora.)_ O mesmo acesso faltando em 2+ casas vira CLASSE e sobe.
 - **ALÇADA ≠ ENDEREÇO.** D202 diz **quem decide** (A/B/C); esta régua diz **onde mora**. *"É classe C"* não admite nada aqui.
 - **"CASA" = FAMÍLIA, não repositório.** Unidade + auxiliares contam como UMA casa (mesmo recorte do selo, D194) — senão toda família com 2 auxiliares vira escritório.
-- **CANETA (D404, decisão dele 16/11; ⚰️ «caneta em casa fechada, depósito em casa viva», 25/08).** Em outra casa, viva ou fechada, o escritório só escreve para **entregar carta** e **levar o kit**, por pedido de mudança; o resto vai por carta. **Quem mescla é quem abriu (D235, 03/10):** pedido do escritório não espera clique dele nem da casa — CI verde, `merge` sem força, a `main` da casa vence o conflito; o gate D21 é sobre aplicar, não entrar.
+<!-- ⚰️ 25/08: «caneta em casa fechada, depósito em casa viva», revogada pela D404 (16/11). ⊕ 22/12: a exceção da D424/D429 (só carta) entrou, achado 7 da auditoria de decisões de 07/12. -->
+- **CANETA (D404, decisão dele 16/11).** Em outra casa, viva ou fechada, o escritório só escreve para **entregar carta** e **levar o kit**, por pedido de mudança; o resto vai por carta. **Quem mescla é quem abriu (D235, 03/10):** pedido do escritório não espera clique dele nem da casa — CI verde (só carta: vermelho anterior a ela não trava, D424), `merge` sem força, a `main` da casa vence o conflito; o gate D21 é sobre aplicar, não entrar.
 - **Perguntar sobre uma casa é permitido.** Se ele pergunta *"e a AVC?"*, o escritório **abre o mapa dela e responde na hora**; o que não se faz é **copiar a lista para a fila dele**. Responder ≠ hospedar. Prazo de negócio de casa fechada também fica na casa (D365: *"não se envolva em pendecias de negócios"*).
 
 ## Travas contra os 2 ralos
