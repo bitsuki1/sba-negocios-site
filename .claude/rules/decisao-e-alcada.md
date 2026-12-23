@@ -28,17 +28,20 @@ O `MAPA-DE-PENDENCIAS.md` da casa **é o canal**, não o painel. Item que depend
 **D386 — texto para colar diz a quem volta** (04/11): cada bloco fecha, já preenchido, pedindo a resposta aberta por «Resposta para: <frente> da <casa> — <assunto> (<item>)».
 **D400 — texto para a extensão do navegador** (09/11): fecha em 1ª pessoa, como pedido dele, e pede a resposta como bloco pronto para ele colar, sem a linha «Resposta para:»; decisão dele vem com a frase exata de cada opção. Molde: `portfolio-kit/templates/TEXTO-PARA-O-NAVEGADOR.md`.
 **D413**: apresenta-se (D280) e a extensão faz o máximo sem ele.
-**D316/D360 — abrir é dele, e conta, dia e hora também** (20/10; 01/11): sessão nova só com *"abra <casa>"* dele; nenhuma instância sugere conta, dia ou hora, nem como recomendação.
+<!-- D316 20/10 · D360 01/11. ⊕ 22/12: a exceção da D420 (23/11) entrou, achado 6 da auditoria de decisões de 07/12. ⊕ 23/12 (M-376): entraram a D437 (22/12, só do escritório) e a D395 (07 e 08/11). -->
+**D316/D360 — abrir é dele, e conta, dia e hora também**: sessão nova só com *"abra <casa>"* dele (ou o conserto da D420, do escritório); nenhuma instância sugere conta, dia ou hora, nem como recomendação. **D437** (22/12): só o escritório pode trazer outra casa para a própria sessão, quando o próprio trabalho precisar, com o motivo e a condição de fechar escritos, e a fecha ao terminar.
+**D395 — encerrar também é dele** (07 e 08/11): nenhuma instância encerra outra, nem a si mesma, sem a ordem direta dele; ordem repassada não vale.
 <!-- ⚰️ 12/12 (a fala de origem saiu do arranque para dar lugar à D430; segue valendo): D360, 01/11: *"Vc não cravara mais conta, dia e horário, quem decide sou eu e somente eu"* · D380, 04/11: *"Datas apenas ao que for recorrente"* -->
 **D380 — data só no programado** (04/11): o que dá para fazer agora se faz agora, sem data; data só no que se repete ou no que espera outro, e ela diz quem. Pôr data no que já pode ser feito é defeito.
 **D183 — não me agrade** (ele, 13/08): sugestão dele é hipótese a MEDIR; concordar sem medir é defeito.
-**D430 — o todo antes de fazer** (ele, 11/12): nenhuma instância executa antes de o plano estar fechado: o que ele pediu, o todo, o que não se sabe e o critério de pronto. Quando a decisão é **o quê** fazer, ele aprova por escrito; ideia dele se mede e se estrategia com ele antes de virar solução (D183); o **como** é da instância. Fases: entender → estrategiar com ele → plano aprovado → executar → provar. Fora do portão: ordem fechada dele, alçada A e B e conserto de defeito medido. Corpo: `O-TODO-ANTES-DE-FAZER.md`, no escritório.
+**D430 — o todo antes de fazer** (ele, 11/12): nenhuma instância executa antes de o plano estar fechado: o que ele pediu, o todo, o que não se sabe e o critério de pronto. Quando a decisão é **o quê** fazer, ele aprova por escrito; ideia dele se mede e se estrategia com ele antes de virar solução (D183); o **como** é da instância. Fases: entender → estrategiar com ele → plano aprovado → executar → provar. Fora do portão: ordem fechada dele, alçada A e B e conserto de defeito medido. Corpo: `portfolio-kit/templates/O-TODO-ANTES-DE-FAZER.md`.
 <!-- ⚰️ 08/11 (saiu do arranque para dar lugar à D386; segue valendo): **Dente honesto:** gate nenhum lê o chat; seguram esta regra e o molde fechado (A-622 · A-741). -->
 
 ## D202 — Classes de alçada: o que o escritório decide sozinho × o que leva ao dono
 | Classe | O quê | Ação |
 |---|---|---|
-| **A** | Reversível, vive no git (docs, mapas, padrão interno, faxina, consolidação) | **Decide e informa** — sem espera. Era prática (D85); agora é alçada escrita. |
+| **A** | Reversível, vive no git (docs, mapas, padrão interno, faxina, consolidação) | **Decide e informa** — sem espera. |
+<!-- ⚰️ 23/12 (M-376, saiu do arranque para dar lugar à D437 e à D395): "Era prática (D85); agora é alçada escrita." -->
 | **B** | Padrão · nomenclatura · estrutura · propagação de kit às unidades · reorg de pastas do escritório | **Executa e informa** (D381); o git desfaz. |
 <!-- ⚰️ até 04/11 (D381): "Propõe com recomendação e EXECUTA se o dono não objetar em 3 dias (prazo escolhido por ele, 2026-08-22). Item entra em fila datada; passados 3d sem veto, executo e aviso." -->
 | **C** | Irreversível · externo (Drive/rede/2FA/e-CAC/produção) · financeiro · societário · marca · o que encosta na regra de ouro (perna b/LGPD) | **Só o dono**, e trago como pergunta numerada no topo do mapa (D203·D238). |
