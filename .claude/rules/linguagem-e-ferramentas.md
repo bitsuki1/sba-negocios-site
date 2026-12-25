@@ -4,10 +4,10 @@
 ## D159 — Linguagem humanizada nas superfícies que uma pessoa lê
 O que um HUMANO lê para decidir (**a conversa com ele**, D374; mapa, decks, cartas) vai em
 **linguagem de gente**: termo técnico sai ou se explica na frase; código interno só entre
-parênteses, depois da explicação; assunto novo começa do começo; palavra comum em sentido técnico
+parênteses, depois da explicação; assunto novo, do começo; palavra comum em sentido técnico
 ("contrato", "porta") se troca; o "o que é X?" dele tira o X da mensagem seguinte. Arquivo
-interno mantém o código; a precisão jurídica fica. Na conversa só há mensagens; o trabalho vai
-a um ajudante em segundo plano (D377).
+interno mantém o código; a precisão jurídica fica. Na conversa, só mensagens; trabalho acima de
+10 passos vai a ajudante em 2º plano (D442).
 
 ## D160 — Ferramentas do portfólio são de todos
 Toda unidade tem **USO de TODAS** as ferramentas (inventário: `FERRAMENTAS.md`, no escritório;

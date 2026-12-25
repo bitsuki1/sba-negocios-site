@@ -47,7 +47,8 @@ Todo lugar que LÊ um segredo carrega uma linha, no formato fechado — **no com
 daquele arquivo**:
 ```
 # segredo: RESEND_API_KEY — envia o aviso de acesso ao acervo — casa: ccev     ← shell, Python, YAML
-// segredo: RESEND_API_KEY — envia o aviso de acesso ao acervo — casa: ccev    ← TypeScript, Deno, JS
+// segredo: (idem)     ← TypeScript, Deno, JS
+"_segredo": "segredo: (idem)"     ← JSON
 ```
 **A linha vai ACIMA da leitura, dentro de 6 linhas.**
 <!-- _(⚰️ 14/09: exigir só `#` tornava a regra incumprível em TypeScript, justo nas funções Deno onde moram as credenciais — A-680.)_ -->
