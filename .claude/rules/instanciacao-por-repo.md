@@ -26,7 +26,7 @@ Um repo AUXILIAR sabor **USO/FERRAMENTA** (hub, site, app) **NÃO se co-monta** 
 - **Atlas** ↔ `keepee-facilities` (org DEV; quantos repos, diz o censo `REPOS-DA-ORG-2026-08-25.md` no escritório — número recitado envelhece: "~42" e "44", A-459): a D187 fixa "OnSuite dev exclusivo do Atlas". Não é hub/site/app; é o **território de trabalho** do Atlas. D201 NÃO se aplica; o Atlas co-monta a org DEV.
 - **`portfolio-automacoes`** — auxiliar do PORTFÓLIO (sem unidade dona), regra D162 (sempre ao lado): a **caixa de ferramentas**. **⚰️ D205 (24/08): o apelido "hub" está APOSENTADO aqui** — "hub" é só auxiliar de UNIDADE. Chame-o pelo nome do repo.
 - **Potencial Urbano — a plataforma fica JUNTO, por ordem dele** (24/08, verbatim: *"a plataforma… o projeto ainda precisa estar junto… arrumado, mas ainda junto"*). Exceção à D201 até ele dizer o contrário.
-- **Passadas de PONTE** (mover conteúdo unidade↔auxiliar) — instância CURTA do escritório co-monta os 2 e morre no fim. Exceção controlada, não padrão.
+- **Passadas de PONTE** (mover conteúdo unidade↔auxiliar) — o escritório traz os 2 à própria sessão e os fecha no fim (D437). Exceção, não padrão.
 
 ## O canal entre o par (unidade↔auxiliar)
 - **`caixa-de-saida/para-<auxiliar>/`** (na unidade) ↔ **`caixa-de-entrada/do-<auxiliar>/`** (no auxiliar) — depósito, nunca escrita cruzada. Medidos: a CCEV usa `para-site/` ↔ `do-ccev/`; o `avc-sampa-valley-site` usa `para-avc/`; a Profinders usa `para-hub/` ↔ `do-hub/`.

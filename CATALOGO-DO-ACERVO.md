@@ -2,9 +2,9 @@
 > **A regra desta página, em uma linha:** o **dado** se lê na **visão oficial** (a porta do assunto); o **original** mora na **pasta** que a porta aponta. Antes de baixar, pedir ou criar, procure aqui. Não achou? Pergunte; nunca siga sem.
 > **Consolidar é atualizar a porta do assunto no mesmo arquivo** — a 3ª cópia `_v3` não nasce; o histórico fica no git.
 
-<!-- gerado:inicio · catalogo.py · data=2026-12-24 · feito=nao -->
+<!-- gerado:inicio · catalogo.py · data=2026-12-25 · feito=nao -->
 ## O que existe nesta casa (gerado — não editar à mão)
-> Gerado por `portfolio-kit/processos/catalogo.py` em **2026-12-24**. Regenere com `python3 <kit>/processos/catalogo.py gerar --casa .`; a verificação confere com `--check --max-dias 30`. Só este bloco é da máquina; o resto do arquivo é da casa.
+> Gerado por `portfolio-kit/processos/catalogo.py` em **2026-12-25**. Regenere com `python3 <kit>/processos/catalogo.py gerar --casa .`; a verificação confere com `--check --max-dias 30`. Só este bloco é da máquina; o resto do arquivo é da casa.
 > **216 arquivos versionados · 5,6 MB** · 🟢 vivo 92 · ⚰️ superado 0 · 🗄️ histórico 43 · ⚙️ gerado/mecanismo 42 · 📦 dado 39
 > **Antes de baixar, pedir ou criar:** procure aqui e na porta do assunto. Não achou? Pergunte; nunca siga sem.
 
@@ -30,7 +30,7 @@ _A casa ainda não declarou `portas:` no `.kit` (uma linha por assunto: `portas:
 ### Por pasta (até 2 nível(is); o que fica mais fundo conta na pasta de cima)
 | pasta | arquivos | tamanho | 🟢 | ⚰️ | 🗄️ | ⚙️ | 📦 | do que se trata |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
-| `(raiz)/` | 25 | 123 KB | 9 | 0 | 0 | 13 | 3 |  |
+| `(raiz)/` | 25 | 124 KB | 9 | 0 | 0 | 13 | 3 |  |
 | `.claude/` | 1 | 11 KB | 0 | 0 | 0 | 1 | 0 |  |
 | `.claude/agents/` | 3 | 11 KB | 3 | 0 | 0 | 0 | 0 |  |
 | `.claude/moldes/` | 6 | 40 KB | 6 | 0 | 0 | 0 | 0 |  |
@@ -42,7 +42,7 @@ _A casa ainda não declarou `portas:` no `.kit` (uma linha por assunto: `portas:
 | `caixa-de-saida/` | 1 | 2 KB | 1 | 0 | 0 | 0 | 0 |  |
 | `caixa-de-saida/para-unidade-sba/` | 1 | 1 KB | 1 | 0 | 0 | 0 | 0 |  |
 | `caixa-de-saida/processados/` | 5 | 47 KB | 0 | 0 | 5 | 0 | 0 |  |
-| `copias/` | 1 | 1 KB | 0 | 0 | 0 | 0 | 1 |  |
+| `copias/` | 1 | 2 KB | 0 | 0 | 0 | 0 | 1 |  |
 | `docs/` | 3 | 8 KB | 2 | 0 | 0 | 1 | 0 |  |
 | `docs/banco/` | 1 | 4 KB | 0 | 0 | 0 | 1 | 0 |  |
 | `ordens/` | 1 | 2 KB | 1 | 0 | 0 | 0 | 0 |  |

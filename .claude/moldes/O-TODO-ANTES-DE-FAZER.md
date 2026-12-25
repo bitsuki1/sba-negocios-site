@@ -21,7 +21,7 @@
 - **O que passa sempre:** pedido novo dele que pede solução, ideia dele, pedido que muda o que outra casa faz e qualquer item de alçada C.
 
 ## 3. O padrão de modelos (a mesma resposta dele, pergunta 1)
-- O **Opus 5.5** roda em todas as conversas, com esforço **alto** em quem coordena e estrategia (a governança, o mestre e o escritório) e **médio** em quem executa (frentes de produção e robôs).
+- O **Opus 5.5** roda em todas as conversas, com esforço **alto** em quem coordena e estrategia (a governança, o mestre e o escritório) e **médio** em quem executa (frentes de produção e robôs). O ajudante aberto dentro da conversa do maestro do escritório também roda em Opus, com o modelo escrito no pedido, mesmo quando a conversa está noutro modelo (D440, D444).
 - O **Fable 5.2** só roda quando ele pede, por escrito.
 - O **modo rápido** nunca fica ligado, porque cobra fora da assinatura (conferido pela 1.2 na documentação oficial).
 - Quem abre uma conversa fixa o modelo **e** o esforço na abertura (`create_session` com `model` e `effort`). Abrir sessão de casa continua sendo ato dele (D316/D360).
@@ -35,4 +35,4 @@ O plano se preenche no molde `PLANO.md` (no kit, em `templates/`). Duas coisas q
 - **o que ele pediu fica separado do que a instância supôs:** suposição que muda o plano vira pergunta antes de virar trabalho.
 
 ## 5. O que ainda não é regra
-O **relógio por conversa** (acordar dentro de 55 minutos do último uso ou uma vez por dia; medido no Atlas: ~US$ 1,80 por acordar a frio contra ~US$ 0,23 a quente) é **proposta**. Ele ainda não respondeu sobre ela. Ela entra quando a etapa 1 da 1.2 medir o custo e ele decidir. A rodada das cartas do escritório, de 2 em 2 horas por ordem dele (D429), também é um acordar a frio, e entra nessa medição.
+O **relógio por conversa** (acordar dentro de 55 minutos do último uso ou uma vez por dia; medido no Atlas: ~US$ 1,80 por acordar a frio contra ~US$ 0,23 a quente) é **proposta**. Ele ainda não respondeu sobre ela. Ela entra quando a etapa 1 da 1.2 medir o custo e ele decidir. A rodada das cartas do escritório, às 8h e às 14h por ordem dele (D436), também é um acordar a frio, e entra nessa medição.
