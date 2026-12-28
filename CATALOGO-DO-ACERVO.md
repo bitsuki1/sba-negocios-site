@@ -2,10 +2,10 @@
 > **A regra desta página, em uma linha:** o **dado** se lê na **visão oficial** (a porta do assunto); o **original** mora na **pasta** que a porta aponta. Antes de baixar, pedir ou criar, procure aqui. Não achou? Pergunte; nunca siga sem.
 > **Consolidar é atualizar a porta do assunto no mesmo arquivo** — a 3ª cópia `_v3` não nasce; o histórico fica no git.
 
-<!-- gerado:inicio · catalogo.py · data=2026-12-25 · feito=nao -->
+<!-- gerado:inicio · catalogo.py · data=2026-12-28 · feito=nao -->
 ## O que existe nesta casa (gerado — não editar à mão)
-> Gerado por `portfolio-kit/processos/catalogo.py` em **2026-12-25**. Regenere com `python3 <kit>/processos/catalogo.py gerar --casa .`; a verificação confere com `--check --max-dias 30`. Só este bloco é da máquina; o resto do arquivo é da casa.
-> **216 arquivos versionados · 5,6 MB** · 🟢 vivo 92 · ⚰️ superado 0 · 🗄️ histórico 43 · ⚙️ gerado/mecanismo 42 · 📦 dado 39
+> Gerado por `portfolio-kit/processos/catalogo.py` em **2026-12-28**. Regenere com `python3 <kit>/processos/catalogo.py gerar --casa .`; a verificação confere com `--check --max-dias 30`. Só este bloco é da máquina; o resto do arquivo é da casa.
+> **217 arquivos versionados · 5,6 MB** · 🟢 vivo 93 · ⚰️ superado 0 · 🗄️ histórico 43 · ⚙️ gerado/mecanismo 42 · 📦 dado 39
 > **Antes de baixar, pedir ou criar:** procure aqui e na porta do assunto. Não achou? Pergunte; nunca siga sem.
 
 ### As portas por assunto (o `portas:` do `.kit`)
@@ -37,7 +37,7 @@ _A casa ainda não declarou `portas:` no `.kit` (uma linha por assunto: `portas:
 | `.claude/rules/` | 10 | 45 KB | 10 | 0 | 0 | 0 | 0 |  |
 | `.github/workflows/` | 4 | 30 KB | 0 | 0 | 0 | 4 | 0 |  |
 | `caixa-de-entrada/` | 1 | 2 KB | 1 | 0 | 0 | 0 | 0 |  |
-| `caixa-de-entrada/do-escritorio/` | 4 | 11 KB | 0 | 0 | 3 | 1 | 0 |  |
+| `caixa-de-entrada/do-escritorio/` | 5 | 13 KB | 1 | 0 | 3 | 1 | 0 |  |
 | `caixa-de-entrada/processados/` | 35 | 172 KB | 0 | 0 | 35 | 0 | 0 |  |
 | `caixa-de-saida/` | 1 | 2 KB | 1 | 0 | 0 | 0 | 0 |  |
 | `caixa-de-saida/para-unidade-sba/` | 1 | 1 KB | 1 | 0 | 0 | 0 | 0 |  |
